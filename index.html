@@ -97,6 +97,10 @@ select.folga-select.dom{border-color:#cbd5e1;background:#fff}
 .modal code{word-break:break-all}
 .modal input,.modal textarea,.modal select{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;margin:6px 0 10px;background:#fff}
 
+.turno-edit-list{display:flex;flex-direction:column;gap:10px;margin:10px 0 14px}
+.turno-edit-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;background:#f8fafc;padding:10px;border:1px solid var(--border);border-radius:10px}
+.turno-edit-row small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.turno-edit-row input{margin:4px 0 0}
 
 /* Tela de Identificação Obrigatória */
 .login-overlay{position:fixed;inset:0;background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
@@ -256,6 +260,7 @@ select.folga-select.dom{border-color:#cbd5e1;background:#fff}
   <div class="actions">
     <button class="btn-accent" onclick="copyPreviousWeek()" title="Copia as folgas da semana anterior para esta semana">📋 Repetir semana anterior</button>
     <button onclick="openModal('empModal')">➕ Funcionário</button>
+    <button onclick="openTurnosModal()" title="Alterar nomes dos turnos">✏️ Turnos</button>
     <button id="moreBtn" onclick="document.getElementById('moreActions').classList.toggle('open')">⋯ Mais</button>
     <div class="more-actions" id="moreActions">
       <button onclick="exportCSV()">📥 Baixar Excel (CSV)</button>
@@ -369,6 +374,19 @@ select.folga-select.dom{border-color:#cbd5e1;background:#fff}
   </div>
 </div>
 
+<!-- Modal Alterar Nomes dos Turnos -->
+<div class="modal-backdrop" id="turnosModal">
+  <div class="modal">
+    <h2>✏️ Alterar Nomes dos Turnos</h2>
+    <p>Edite o nome de qualquer turno abaixo e clique em <strong>Salvar</strong>. Todos os funcionários vinculados serão atualizados automaticamente.</p>
+    <div class="turno-edit-list" id="turnoEditList"></div>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button onclick="closeModal('turnosModal')">Cancelar</button>
+      <button class="btn-primary" onclick="saveTurnosNames()">Salvar Nomes</button>
+    </div>
+  </div>
+</div>
+
 <!-- Modal Adicionar Funcionário -->
 <div class="modal-backdrop" id="empModal">
   <div class="modal">
@@ -376,15 +394,7 @@ select.folga-select.dom{border-color:#cbd5e1;background:#fff}
     <label style="font-size:12px; font-weight:700;">Nome Completo:</label>
     <input type="text" id="newEmpName" placeholder="NOME DO FUNCIONÁRIO">
     <label style="font-size:12px; font-weight:700;">Turno / Setor:</label>
-    <select id="newEmpTurno">
-      <option>Turno 07h00 (Motoboy/Supervisor)</option>
-      <option>Turno 08h00</option>
-      <option>Escritório (08h00)</option>
-      <option>Turno 15h00</option>
-      <option>Turno 20h00</option>
-      <option>Turno 00h00</option>
-      <option>Promotores</option>
-    </select>
+    <select id="newEmpTurno"></select>
     <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
       <div>
         <label style="font-size:11px; font-weight:700;">Entrada:</label>
@@ -509,13 +519,12 @@ const INITIAL_EMPLOYEES = [
 
 let state = {
   employees: JSON.parse(localStorage.getItem('escala5x2_emps')) || INITIAL_EMPLOYEES,
-  schedules: JSON.parse(localStorage.getItem('escala5x2_sched')) || {}, // { "2026-12-14": { empId: { folga2: "QUARTA", domMes: "1º" } } }
+  schedules: JSON.parse(localStorage.getItem('escala5x2_sched')) || {},
   logs: JSON.parse(localStorage.getItem('escala5x2_logs')) || []
 };
 
 let currentWeekOffset = 0;
 let activeTab = "TODOS";
-// Banco usado por todos os aparelhos que abrirem o sistema
 const FIREBASE_PADRAO = "https://escala5x2-7aa73-default-rtdb.firebaseio.com";
 let firebaseUrl = localStorage.getItem('escala5x2_fb_url') || FIREBASE_PADRAO;
 let pollTimer = null;
@@ -556,13 +565,29 @@ function updateWeekUI() {
   });
 }
 
+function getTurnosList() {
+  return [...new Set(state.employees.map(e => e.turno).filter(Boolean))];
+}
+
+function renderEmpTurnoSelect(selectedTurno = "") {
+  const sel = document.getElementById('newEmpTurno');
+  if (!sel) return;
+  const turnos = getTurnosList();
+  sel.innerHTML = turnos.map(t => `<option value="${t.replace(/"/g, '&quot;')}" ${t === selectedTurno ? 'selected' : ''}>${t}</option>`).join('');
+}
+
 function renderTabs() {
-  const turnos = ["TODOS", ...new Set(state.employees.map(e => e.turno))];
+  const turnos = ["TODOS", ...getTurnosList()];
+  if (activeTab !== "TODOS" && !turnos.includes(activeTab)) {
+    activeTab = "TODOS";
+  }
   const container = document.getElementById('turnoTabs');
   container.innerHTML = turnos.map(t => {
     const count = t === "TODOS" ? state.employees.length : state.employees.filter(e => e.turno === t).length;
-    return `<button class="tab ${activeTab === t ? 'active' : ''}" onclick="setTab('${t}')">${t} (${count})</button>`;
+    const safeTab = t.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    return `<button class="tab ${activeTab === t ? 'active' : ''}" onclick="setTab('${safeTab}')">${t} (${count})</button>`;
   }).join('');
+  renderEmpTurnoSelect();
 }
 
 function setTab(t) {
@@ -570,6 +595,71 @@ function setTab(t) {
   document.getElementById('printTitle').textContent = `ESCALA 5x2 — ${t}`;
   renderTabs();
   renderTable();
+}
+
+function openTurnosModal() {
+  const turnos = getTurnosList();
+  const listEl = document.getElementById('turnoEditList');
+  listEl.innerHTML = turnos.map((t, idx) => {
+    const count = state.employees.filter(e => e.turno === t).length;
+    const escaped = t.replace(/"/g, '&quot;');
+    return `
+      <div class="turno-edit-row">
+        <div>
+          <label for="turnoInput_${idx}" style="font-size:11px;font-weight:700;color:#334155;">Turno atual: ${t}</label>
+          <input type="text" id="turnoInput_${idx}" data-old-turno="${escaped}" value="${escaped}">
+          <small>${count} funcionário(s) neste turno</small>
+        </div>
+      </div>
+    `;
+  }).join('');
+  openModal('turnosModal');
+}
+
+function saveTurnosNames() {
+  if (!ensureLoggedIn()) return;
+  const inputs = [...document.querySelectorAll('#turnoEditList input[data-old-turno]')];
+  let changes = 0;
+  const renameMap = new Map();
+
+  for (const inp of inputs) {
+    const oldName = inp.getAttribute('data-old-turno');
+    const newName = inp.value.trim().replace(/\s+/g, ' ');
+    if (!newName) {
+      alert(`O nome do turno "${oldName}" não pode ficar vazio.`);
+      inp.focus();
+      return;
+    }
+    if (newName !== oldName) {
+      renameMap.set(oldName, newName);
+    }
+  }
+
+  if (renameMap.size === 0) {
+    closeModal('turnosModal');
+    return;
+  }
+
+  renameMap.forEach((newName, oldName) => {
+    state.employees.forEach(emp => {
+      if (emp.turno === oldName) {
+        emp.turno = newName;
+        changes++;
+      }
+    });
+    if (activeTab === oldName) {
+      activeTab = newName;
+    }
+    addLog(`${getUserName()} renomeou o turno "${oldName}" para "${newName}"`);
+  });
+
+  if (changes > 0) {
+    persistData();
+    renderTabs();
+    renderTable();
+    showToast("✓ Turnos atualizados");
+  }
+  closeModal('turnosModal');
 }
 
 function semAcento(t) {
@@ -719,7 +809,6 @@ function handleLogin(e) {
   }
   errEl.style.display = 'none';
 
-  // Formata com Primeira Letra Maiúscula
   const formattedName = rawName.split(' ').map(p => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase()).join(' ');
   currentUser = `${formattedName} (${role})`;
   localStorage.setItem('escala5x2_user', currentUser);
@@ -765,12 +854,13 @@ function updateFolga(empId, field, value) {
 
   persistData();
   renderTable();
-  showToast();
+  showToast("✓ Folga salva");
 }
 
 let toastTimer = null;
-function showToast() {
+function showToast(msg = "✓ Folga salva") {
   const t = document.getElementById('toast');
+  t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), 1500);
@@ -821,7 +911,6 @@ function clearLogs() {
   renderLogs();
 }
 
-// Persistência Local + Firebase REST Tempo Real
 function persistData() {
   localStorage.setItem('escala5x2_emps', JSON.stringify(state.employees));
   localStorage.setItem('escala5x2_sched', JSON.stringify(state.schedules));
@@ -862,7 +951,7 @@ async function syncFromCloud() {
       renderTable();
       renderLogs();
     } else {
-      persistData(); // Inicializa nuvem com os 82 funcionários
+      persistData();
     }
     setSyncStatus(true, "Online • Tempo Real Ativo");
   } catch (e) {
@@ -899,10 +988,9 @@ function startCloudPolling() {
   if (pollTimer) clearInterval(pollTimer);
   if (!firebaseUrl) return;
   syncFromCloud();
-  pollTimer = setInterval(syncFromCloud, 5000); // Atualiza a cada 5 segundos
+  pollTimer = setInterval(syncFromCloud, 5000);
 }
 
-// Funcionários
 function addEmployee() {
   if (!ensureLoggedIn()) return;
   const nome = document.getElementById('newEmpName').value.trim().toUpperCase();
@@ -936,7 +1024,6 @@ function removeEmployee(id) {
   renderTable();
 }
 
-// Exportações & Backup
 function exportCSV() {
   const list = getFilteredEmployees();
   const wk = getWeekKey();
@@ -1009,7 +1096,6 @@ function importBackup(event) {
   reader.readAsText(file);
 }
 
-// Navegação e Modais
 function changeWeek(delta) { currentWeekOffset += delta; updateWeekUI(); renderTable(); }
 function goToday() { currentWeekOffset = 0; updateWeekUI(); renderTable(); }
 function openModal(id) {
