@@ -55,6 +55,8 @@ button.btn-danger{background:#fee2e2;color:var(--danger);border-color:#fecaca}
 .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
 .filters input,.filters select{padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;background:#fff}
 .filters input{width:300px}
+.pending-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:8px;font-size:12px;font-weight:700;background:#fffbeb;color:#b45309;border:1px solid #fcd34d;cursor:pointer}
+.pending-pill.ok{background:#f0fdf4;color:#166534;border-color:#86efac}
 .legend{font-size:11px;color:var(--muted);margin-left:auto;display:flex;flex-wrap:wrap;gap:6px}
 .legend b{padding:2px 7px;border-radius:5px}
 
@@ -63,6 +65,8 @@ table{width:100%;border-collapse:separate;border-spacing:0;min-width:940px}
 th,td{border-bottom:1px solid var(--border);padding:7px 8px;text-align:left}
 th{background:#f8fafc;font-size:11px;text-transform:uppercase;color:#334155;position:sticky;top:0;z-index:2}
 tbody tr:hover td{background:#f8fafc}
+tbody tr.row-conflict td:not(.col-day){background:#fef2f2}
+.conflict-badge{display:inline-block;margin-top:3px;padding:2px 6px;border-radius:5px;font-size:10px;font-weight:700;background:#fee2e2;color:#b91c1c}
 .col-num{width:34px;text-align:center;color:var(--muted);font-weight:600}
 .col-name{min-width:220px}
 .nm{font-weight:700;font-size:13px}
@@ -79,7 +83,11 @@ th.col-day{text-align:center}
 select.folga-select{padding:7px 8px;border-radius:8px;border:1px solid #f59e0b;background:#fffbeb;font-size:12px;font-weight:700;width:100%;min-width:100px;cursor:pointer;color:var(--text)}
 select.folga-select.has-val{border-color:#16a34a;background:#f0fdf4;color:#166534}
 select.folga-select.dom{border-color:#cbd5e1;background:#fff}
-.btn-del{border:0;background:transparent;color:#94a3b8;padding:6px 9px}
+.row-actions{display:inline-flex;align-items:center;gap:2px}
+.btn-icon{border:0;background:transparent;color:#64748b;padding:6px 7px;font-size:13px}
+.btn-icon:hover{color:var(--primary);background:#eff6ff}
+.btn-del{border:0;background:transparent;color:#94a3b8;padding:6px 7px}
+.btn-del:hover{color:var(--danger);background:#fee2e2}
 .empty td{text-align:center;padding:30px;color:var(--muted);grid-column:1/-1}
 
 .grid-bottom{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
@@ -91,11 +99,18 @@ select.folga-select.dom{border-color:#cbd5e1;background:#fff}
 
 .modal-backdrop{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:50;align-items:center;justify-content:center;padding:14px}
 .modal-backdrop.open{display:flex}
-.modal{background:#fff;border-radius:14px;max-width:540px;width:100%;max-height:90vh;overflow-y:auto;padding:20px}
+.modal{background:#fff;border-radius:14px;max-width:560px;width:100%;max-height:90vh;overflow-y:auto;padding:20px}
 .modal h2{font-size:16px;margin-bottom:10px;color:var(--primary)}
 .modal p,.modal li{font-size:13px;line-height:1.5;color:#334155;margin-bottom:6px}
-.modal code{word-break:break-all}
+.modal code,.modal pre{word-break:break-all;background:#f1f5f9;padding:2px 5px;border-radius:4px;font-size:11px}
+.modal pre{padding:8px;margin:6px 0 10px;overflow-x:auto}
 .modal input,.modal textarea,.modal select{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;margin:6px 0 10px;background:#fff}
+.var-hint{font-size:11px;color:var(--muted);background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:8px;margin-bottom:10px;line-height:1.5}
+.sig-preview-box{border:1px solid var(--border);background:#fff;border-radius:10px;padding:10px;margin-bottom:12px;text-align:center}
+.sig-preview-box img{max-width:100%;height:auto;max-height:150px;object-fit:contain;border-radius:6px;display:block;margin:0 auto}
+.sig-caption{font-size:11px;color:var(--muted);margin-top:6px}
+.email-fallback-note{font-size:11px;color:#92400e;background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:7px 10px;margin-bottom:10px;display:none}
+.email-fallback-note.show{display:block}
 
 .turno-edit-list{display:flex;flex-direction:column;gap:10px;margin:10px 0 14px}
 .turno-edit-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;background:#f8fafc;padding:10px;border:1px solid var(--border);border-radius:10px}
@@ -166,9 +181,9 @@ select.folga-select.dom{border-color:#cbd5e1;background:#fff}
   td{display:block;border:0;padding:0;min-width:0}
   tbody tr:hover td:not(.col-day){background:transparent}
   .col-num{display:none}
-  .col-name{grid-column:1/7;min-width:0}
+  .col-name{grid-column:1/5;min-width:0}
   .nm{font-size:14px;line-height:1.25}
-  .col-del{grid-column:7;grid-row:1;text-align:right}
+  .col-del{grid-column:5/8;grid-row:1;display:flex;justify-content:flex-end;align-items:flex-start}
   .col-hora{grid-column:1/-1;white-space:normal}
   .col-hora br{display:none}
   .col-hora span::before{content:" • "}
@@ -259,6 +274,7 @@ select.folga-select.dom{border-color:#cbd5e1;background:#fff}
   </div>
   <div class="actions">
     <button class="btn-accent" onclick="copyPreviousWeek()" title="Copia as folgas da semana anterior para esta semana">📋 Repetir semana anterior</button>
+    <button class="btn-danger" onclick="clearCurrentWeek()" title="Limpa todas as folgas lançadas nesta semana">🧹 Limpar semana</button>
     <button onclick="openModal('empModal')">➕ Funcionário</button>
     <button onclick="openTurnosModal()" title="Alterar nomes dos turnos">✏️ Turnos</button>
     <button id="moreBtn" onclick="document.getElementById('moreActions').classList.toggle('open')">⋯ Mais</button>
@@ -282,18 +298,25 @@ select.folga-select.dom{border-color:#cbd5e1;background:#fff}
 
   <!-- Filtros -->
   <div class="filters">
-    <input type="text" id="searchInput" placeholder="🔍 Buscar funcionário por nome..." oninput="renderTable()">
+    <input type="text" id="searchInput" placeholder="🔍 Buscar por nome, turno ou horário..." oninput="renderTable()">
     <select id="filterFolga" onchange="renderTable()">
       <option value="ALL">Todos os funcionários</option>
       <option value="PENDING">⚠️ Sem Folga 2 definida</option>
+      <option value="DOMINGO">Folga no Domingo</option>
       <option value="SEGUNDA">Folga na Segunda</option>
       <option value="TERÇA">Folga na Terça</option>
       <option value="QUARTA">Folga na Quarta</option>
       <option value="QUINTA">Folga na Quinta</option>
       <option value="SEXTA">Folga na Sexta</option>
       <option value="SÁBADO">Folga no Sábado</option>
-      <option value="DOMINGO">Folga no Domingo</option>
     </select>
+    <select id="sortOrder" onchange="renderTable()" title="Ordenação da lista">
+      <option value="ORIGINAL">Ordem: Cadastro</option>
+      <option value="ALPHA">Ordem: A–Z (por turno)</option>
+    </select>
+    <button type="button" class="pending-pill" id="pendingCounterBtn" onclick="togglePendingFilter()" title="Filtrar funcionários sem Folga 2 definida">
+      ⚠️ Pendentes de Folga 2: 0
+    </button>
     <span class="legend">
       <b style="color:var(--folga-fixa-txt);background:var(--folga-fixa)">F1 = Folga Fixa</b>
       <b style="color:var(--folga-var-txt);background:var(--folga-var)">F2 = Folga Semanal</b>
@@ -312,14 +335,14 @@ select.folga-select.dom{border-color:#cbd5e1;background:#fff}
           <th>Folga 1 (Fixa)</th>
           <th>Folga 2 (Escolha Semanal)</th>
           <th>Dom. Mês (Noturno)</th>
+          <th class="col-day" id="th-DOMINGO">DOM</th>
           <th class="col-day" id="th-SEGUNDA">SEG</th>
           <th class="col-day" id="th-TERÇA">TER</th>
           <th class="col-day" id="th-QUARTA">QUA</th>
           <th class="col-day" id="th-QUINTA">QUI</th>
           <th class="col-day" id="th-SEXTA">SEX</th>
           <th class="col-day" id="th-SÁBADO">SÁB</th>
-          <th class="col-day" id="th-DOMINGO">DOM</th>
-          <th class="no-print" style="width:36px;"></th>
+          <th class="no-print" style="width:94px;"></th>
         </tr>
       </thead>
       <tbody id="tableBody"></tbody>
@@ -340,28 +363,65 @@ select.folga-select.dom{border-color:#cbd5e1;background:#fff}
         <span>💾 Backup Rápido (Celular / PC)</span>
       </h3>
       <p style="font-size:11px; color:var(--muted); margin-bottom:8px;">
-        Caso precise salvar uma cópia de segurança manual ou transferir dados offline entre aparelhos:
+        Caso precise salvar uma cópia de segurança manual ou transferir dados entre aparelhos (arquivo ou texto):
       </p>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button onclick="downloadBackup()">⬇️ Baixar Backup (.json)</button>
-        <button onclick="document.getElementById('importFile').click()">⬆️ Restaurar Backup</button>
+        <button onclick="document.getElementById('importFile').click()">⬆️ Restaurar Arquivo</button>
         <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
-        <button onclick="copyWhatsAppSummary()">📱 Copiar Resumo p/ WhatsApp</button>
+        <button onclick="openTextBackupModal()">📋 Backup por Texto</button>
+        <button onclick="copyWhatsAppSummary()">📱 Resumo p/ WhatsApp</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status">✓ Folga salva</div>
+
+<!-- Modal Enviar Folga por E-mail -->
+<div class="modal-backdrop" id="emailModal">
+  <div class="modal">
+    <h2>✉️ Enviar Folga por E-mail</h2>
+    <p id="emailEmpSummary" style="font-weight:700;color:var(--primary);"></p>
+    <div class="email-fallback-note" id="emailFallbackNote">
+      Este navegador/celular não aceita copiar imagem junto com o texto — o texto do e-mail foi copiado normalmente.
+    </div>
+    <label style="font-size:12px;font-weight:700;">Para (E-mail destinatário — opcional):</label>
+    <input type="email" id="emailToInput" placeholder="ex: rh@empresa.com.br ou funcionario@email.com">
+    <label style="font-size:12px;font-weight:700;">Assunto:</label>
+    <input type="text" id="emailSubjectInput">
+    <label style="font-size:12px;font-weight:700;">Mensagem (editável):</label>
+    <textarea id="emailBodyInput" rows="7"></textarea>
+    <div class="sig-preview-box">
+      <img id="emailSignatureImg" alt="Assinatura Isaque Rapiso — Qualibananas LTDA">
+      <div class="sig-caption">Assinatura visual da Qualibananas LTDA (incluída ao copiar para colar em e-mails HTML)</div>
+    </div>
+    <div class="var-hint">
+      <strong>Variáveis disponíveis:</strong> <code>{nome}</code>, <code>{turno}</code>, <code>{folga1}</code>, <code>{folga2}</code>, <code>{domMes}</code>, <code>{horario}</code>, <code>{semana}</code>, <code>{usuario}</code>.<br>
+      <em>Ajuste rápido:</em> edite o texto do Modelo 1 acima e clique em <strong>Salvar modelo</strong> para deixar sua versão gravada.
+    </div>
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+      <button type="button" onclick="saveEmailTemplateFromModal()">💾 Salvar modelo</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" onclick="copyEmailDraft()">📋 Copiar e-mail (c/ assinatura)</button>
+        <button type="button" class="btn-primary" onclick="launchMailClient()">✉️ Abrir E-mail</button>
+        <button type="button" onclick="closeModal('emailModal')">Fechar</button>
       </div>
     </div>
   </div>
 </div>
 
 <!-- Modal Configuração Nuvem (Firebase Realtime Database) -->
-<div class="toast" id="toast" role="status">✓ Folga salva</div>
-
 <div class="modal-backdrop" id="cloudModal">
   <div class="modal">
     <h2>☁️ Sincronização em Tempo Real (Todos os Celulares e PCs)</h2>
-    <p>Para que todos os encarregados e o escritório alterem e vejam as folgas <strong>ao mesmo tempo</strong>:</p>
+    <p>Cada alteração é gravada individualmente na nuvem (sem sobrescrever edições simultâneas de outros encarregados) e possui fila offline automática.</p>
     <ol style="padding-left:18px; margin-bottom:10px;">
       <li>Acesse <strong>console.firebase.google.com</strong> (conta Google gratuita) e crie um projeto.</li>
-      <li>No menu lateral, clique em <strong>Criação &gt; Realtime Database &gt; Criar banco de dados</strong> (inicie em <em>modo de teste</em>).</li>
+      <li>No menu lateral, clique em <strong>Criação &gt; Realtime Database &gt; Criar banco de dados</strong>.</li>
+      <li>Na aba <strong>Regras</strong> do banco, mantenha leitura/escrita liberada para não expirar após 30 dias:
+        <pre>{"rules": {"escala5x2": {".read": true, ".write": true}}}</pre>
+      </li>
       <li>Copie a URL do banco (ex: <code>https://sua-escala-default-rtdb.firebaseio.com</code>) e cole abaixo:</li>
     </ol>
     <label style="font-size:12px; font-weight:700;">URL do Firebase Realtime Database:</label>
@@ -370,6 +430,21 @@ select.folga-select.dom{border-color:#cbd5e1;background:#fff}
       <button onclick="closeModal('cloudModal')">Cancelar</button>
       <button class="btn-danger" onclick="disconnectCloud()">Desconectar</button>
       <button class="btn-primary" onclick="saveCloudConfig()">Salvar e Conectar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Backup por Texto (Copia e Cola Mobile) -->
+<div class="modal-backdrop" id="textBackupModal">
+  <div class="modal">
+    <h2>📋 Backup / Restauração por Texto</h2>
+    <p>Ideal para enviar pelo WhatsApp ou restaurar no celular sem precisar selecionar arquivo:</p>
+    <label style="font-size:12px; font-weight:700;">Código de Backup (JSON):</label>
+    <textarea id="textBackupArea" rows="6" placeholder="Cole aqui o código de backup para restaurar..."></textarea>
+    <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
+      <button onclick="closeModal('textBackupModal')">Fechar</button>
+      <button onclick="copyTextBackup()">📋 Copiar Código</button>
+      <button class="btn-primary" onclick="restoreTextBackup()">⬆️ Restaurar Texto</button>
     </div>
   </div>
 </div>
@@ -383,6 +458,41 @@ select.folga-select.dom{border-color:#cbd5e1;background:#fff}
     <div style="display:flex; justify-content:flex-end; gap:8px;">
       <button onclick="closeModal('turnosModal')">Cancelar</button>
       <button class="btn-primary" onclick="saveTurnosNames()">Salvar Nomes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Editar Funcionário -->
+<div class="modal-backdrop" id="editEmpModal">
+  <div class="modal">
+    <h2>✏️ Editar Funcionário</h2>
+    <input type="hidden" id="editEmpId">
+    <label style="font-size:12px; font-weight:700;">Nome Completo:</label>
+    <input type="text" id="editEmpName" placeholder="NOME DO FUNCIONÁRIO">
+    <label style="font-size:12px; font-weight:700;">Turno / Setor:</label>
+    <select id="editEmpTurno"></select>
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+      <div>
+        <label style="font-size:11px; font-weight:700;">Entrada:</label>
+        <input type="text" id="editEmpEnt">
+      </div>
+      <div>
+        <label style="font-size:11px; font-weight:700;">Intervalo:</label>
+        <input type="text" id="editEmpInt">
+      </div>
+      <div>
+        <label style="font-size:11px; font-weight:700;">Saída:</label>
+        <input type="text" id="editEmpSai">
+      </div>
+    </div>
+    <label style="font-size:12px; font-weight:700;">Folga 1 (Fixa):</label>
+    <select id="editEmpF1">
+      <option value="DOMINGO">DOMINGO</option>
+      <option value="SÁBADO">SÁBADO</option>
+    </select>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button onclick="closeModal('editEmpModal')">Cancelar</button>
+      <button class="btn-primary" onclick="saveEditedEmployee()">Salvar Alterações</button>
     </div>
   </div>
 </div>
@@ -422,8 +532,110 @@ select.folga-select.dom{border-color:#cbd5e1;background:#fff}
 </div>
 
 <script>
-const DIAS = ["SEGUNDA", "TERÇA", "QUARTA", "QUINTA", "SEXTA", "SÁBADO", "DOMINGO"];
-const DIAS_CURTO = ["SEG", "TER", "QUA", "QUI", "SEX", "SÁB", "DOM"];
+const DIAS = ["DOMINGO", "SEGUNDA", "TERÇA", "QUARTA", "QUINTA", "SEXTA", "SÁBADO"];
+const DIAS_CURTO = ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"];
+
+const SIGNATURE_IMAGE_DATA_URL = (() => {
+  const c = document.createElement('canvas');
+  c.width = 960;
+  c.height = 360;
+  const ctx = c.getContext('2d');
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  ctx.fillStyle = '#0f2544';
+  ctx.font = 'italic 54px Georgia, "Times New Roman", serif';
+  ctx.fillText('Atenciosamente,', 54, 108);
+
+  ctx.font = '700 62px Georgia, "Times New Roman", serif';
+  ctx.fillText('Isaque Rapiso', 54, 184);
+
+  ctx.fillStyle = '#475569';
+  ctx.font = '400 34px "Segoe UI", Arial, sans-serif';
+  ctx.fillText('Assistente Administrativo', 56, 236);
+
+  ctx.font = '400 38px "Segoe UI", Arial, sans-serif';
+  ctx.fillText('Qualibananas LTDA', 56, 286);
+
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(548, 56);
+  ctx.lineTo(548, 304);
+  ctx.stroke();
+
+  const cx = 755, cy = 180, rx = 165, ry = 92;
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fillStyle = '#e11d2a';
+  ctx.fill();
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = '#991b1b';
+  ctx.stroke();
+
+  function drawBanana(offsetX, offsetY, angle, scale) {
+    ctx.save();
+    ctx.translate(cx - 72 + offsetX, cy + 6 + offsetY);
+    ctx.rotate(angle);
+    ctx.scale(scale, scale);
+    ctx.beginPath();
+    ctx.moveTo(-26, -34);
+    ctx.quadraticCurveTo(-4, -18, 22, 34);
+    ctx.quadraticCurveTo(-8, 26, -30, -14);
+    ctx.closePath();
+    ctx.fillStyle = '#facc15';
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#713f12';
+    ctx.stroke();
+    ctx.restore();
+  }
+  drawBanana(-10, -4, -0.25, 1.05);
+  drawBanana(4, 2, -0.05, 1.05);
+  drawBanana(18, 8, 0.14, 1.0);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '800 13px Arial, sans-serif';
+  ctx.fillText('BANANAS', 612, 138);
+  ctx.fillText('SELECIONADAS', 598, 152);
+
+  ctx.font = '900 30px Arial, sans-serif';
+  ctx.fillText('QUALI', 710, 162);
+
+  ctx.font = '900 30px Arial, sans-serif';
+  ctx.fillText('BANANAS', 705, 195);
+
+  ctx.fillStyle = '#15803d';
+  ctx.fillRect(772, 204, 118, 16);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '800 10px Arial, sans-serif';
+  ctx.fillText('PRODUTO NATURAL', 778, 216);
+
+  ctx.restore();
+  return c.toDataURL('image/png');
+})();
+
+const DEFAULT_EMAIL_SUBJECT = "Folga da {semana} — {nome}";
+const DEFAULT_EMAIL_BODY =
+`Olá,
+
+Segue a confirmação da folga de {nome} ({turno}) referente à {semana}:
+• Folga 1 (Fixa): {folga1}
+• Folga 2 (Semana): {folga2}
+• Domingo do Mês: {domMes}
+
+Atenciosamente,
+Isaque Rapiso
+Assistente Administrativo
+Qualibananas LTDA`;
+
+let emailTemplate = JSON.parse(localStorage.getItem('escala5x2_email_tpl')) || {
+  subject: DEFAULT_EMAIL_SUBJECT,
+  body: DEFAULT_EMAIL_BODY
+};
+let lastEmailTo = localStorage.getItem('escala5x2_email_to') || "";
 
 const INITIAL_EMPLOYEES = [
   // Turno 07h00 (Motoboy/Supervisor)
@@ -523,19 +735,22 @@ let state = {
   logs: JSON.parse(localStorage.getItem('escala5x2_logs')) || []
 };
 
+let syncQueue = JSON.parse(localStorage.getItem('escala5x2_sync_queue')) || [];
+let isFlushingQueue = false;
+
 let currentWeekOffset = 0;
 let activeTab = "TODOS";
 const FIREBASE_PADRAO = "https://escala5x2-7aa73-default-rtdb.firebaseio.com";
 let firebaseUrl = localStorage.getItem('escala5x2_fb_url') || FIREBASE_PADRAO;
 let pollTimer = null;
 
-function getMonday(offsetWeeks = 0) {
+function getWeekStart(offsetWeeks = 0) {
   const now = new Date();
   const day = now.getDay();
-  const diff = now.getDate() - day + (day === 0 ? -6 : 1) + (offsetWeeks * 7);
-  const mon = new Date(now.setDate(diff));
-  mon.setHours(0,0,0,0);
-  return mon;
+  const diff = now.getDate() - day + (offsetWeeks * 7);
+  const sun = new Date(now.setDate(diff));
+  sun.setHours(0,0,0,0);
+  return sun;
 }
 
 function formatDateISO(d) {
@@ -546,21 +761,40 @@ function formatDateBR(d) {
   return String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0');
 }
 
+function formatFullDateBR(d) {
+  return formatDateBR(d) + '/' + d.getFullYear();
+}
+
+function formatDayWithDate(dia) {
+  if (!dia) return "Não definida";
+  const idx = DIAS.indexOf(dia);
+  if (idx === -1) return dia;
+  const sun = getWeekStart(currentWeekOffset);
+  const d = new Date(sun);
+  d.setDate(sun.getDate() + idx);
+  return `${dia} (${formatFullDateBR(d)})`;
+}
+
 function getWeekKey() {
-  return formatDateISO(getMonday(currentWeekOffset));
+  return formatDateISO(getWeekStart(currentWeekOffset));
+}
+
+function getWeekLabelText() {
+  const sun = getWeekStart(currentWeekOffset);
+  const sat = new Date(sun);
+  sat.setDate(sun.getDate() + 6);
+  return `${formatDateBR(sun)} a ${formatDateBR(sat)}/${sat.getFullYear()}`;
 }
 
 function updateWeekUI() {
-  const mon = getMonday(currentWeekOffset);
-  const sun = new Date(mon);
-  sun.setDate(mon.getDate() + 6);
-  const label = `${formatDateBR(mon)} a ${formatDateBR(sun)}/${sun.getFullYear()}`;
+  const sun = getWeekStart(currentWeekOffset);
+  const label = getWeekLabelText();
   document.getElementById('weekLabel').textContent = `Semana: ${label}`;
   document.getElementById('printWeek').textContent = `Semana: ${label}`;
 
   DIAS.forEach((dia, idx) => {
-    const d = new Date(mon);
-    d.setDate(mon.getDate() + idx);
+    const d = new Date(sun);
+    d.setDate(sun.getDate() + idx);
     document.getElementById(`th-${dia}`).innerHTML = `${DIAS_CURTO[idx]}<br><span style="font-weight:400;color:#64748b">${formatDateBR(d)}</span>`;
   });
 }
@@ -569,11 +803,14 @@ function getTurnosList() {
   return [...new Set(state.employees.map(e => e.turno).filter(Boolean))];
 }
 
-function renderEmpTurnoSelect(selectedTurno = "") {
-  const sel = document.getElementById('newEmpTurno');
-  if (!sel) return;
+function populateTurnoSelect(selectEl, selectedTurno = "") {
+  if (!selectEl) return;
   const turnos = getTurnosList();
-  sel.innerHTML = turnos.map(t => `<option value="${t.replace(/"/g, '&quot;')}" ${t === selectedTurno ? 'selected' : ''}>${t}</option>`).join('');
+  selectEl.innerHTML = turnos.map(t => `<option value="${t.replace(/"/g, '&quot;')}" ${t === selectedTurno ? 'selected' : ''}>${t}</option>`).join('');
+}
+
+function renderEmpTurnoSelect(selectedTurno = "") {
+  populateTurnoSelect(document.getElementById('newEmpTurno'), selectedTurno);
 }
 
 function renderTabs() {
@@ -654,7 +891,8 @@ function saveTurnosNames() {
   });
 
   if (changes > 0) {
-    persistData();
+    saveLocalState();
+    enqueueSync('PUT', '/escala5x2/employees.json', state.employees);
     renderTabs();
     renderTable();
     showToast("✓ Turnos atualizados");
@@ -666,15 +904,47 @@ function semAcento(t) {
   return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
 }
 
-function getFilteredEmployees() {
+function getSundayConflict(emp, rec) {
+  const f1 = emp.folga1;
+  const f2 = rec.folga2 || "";
+  const domMes = rec.domMes || "";
+  if (!domMes) return "";
+  if (f1 === "DOMINGO" && f2 === "DOMINGO") return "F1, F2 e Dom. Mês no DOMINGO";
+  if (f1 === "DOMINGO") return "F1 fixa já é no DOMINGO";
+  if (f2 === "DOMINGO") return "F2 já está no DOMINGO";
+  return "";
+}
+
+function getBaseFilteredEmployees() {
   const q = semAcento(document.getElementById('searchInput').value.trim());
+  return state.employees.filter(emp => {
+    if (activeTab !== "TODOS" && emp.turno !== activeTab) return false;
+    if (q) {
+      const hay = semAcento(`${emp.nome} ${emp.turno} ${emp.entrada} ${emp.descanso} ${emp.saida}`);
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function sortEmployeesList(list) {
+  const sortEl = document.getElementById('sortOrder');
+  if (!sortEl || sortEl.value !== 'ALPHA') return list;
+  const turnoOrder = new Map(getTurnosList().map((t, i) => [t, i]));
+  return [...list].sort((a, b) => {
+    const ta = turnoOrder.get(a.turno) ?? 999;
+    const tb = turnoOrder.get(b.turno) ?? 999;
+    if (ta !== tb) return ta - tb;
+    return a.nome.localeCompare(b.nome, 'pt-BR');
+  });
+}
+
+function getFilteredEmployees() {
   const fFilter = document.getElementById('filterFolga').value;
   const wk = getWeekKey();
   const wkData = state.schedules[wk] || {};
 
-  return state.employees.filter(emp => {
-    if (activeTab !== "TODOS" && emp.turno !== activeTab) return false;
-    if (q && !semAcento(emp.nome).includes(q)) return false;
+  const filtered = getBaseFilteredEmployees().filter(emp => {
     const rec = wkData[emp.id] || {};
     const f1 = emp.folga1;
     const f2 = rec.folga2 || "";
@@ -685,6 +955,27 @@ function getFilteredEmployees() {
     }
     return true;
   });
+
+  return sortEmployeesList(filtered);
+}
+
+function renderPendingCounter(baseList) {
+  const wk = getWeekKey();
+  const wkData = state.schedules[wk] || {};
+  const pendingCount = baseList.filter(emp => !(wkData[emp.id] && wkData[emp.id].folga2)).length;
+  const btn = document.getElementById('pendingCounterBtn');
+  if (!btn) return;
+  const isFilterActive = document.getElementById('filterFolga').value === 'PENDING';
+  btn.className = `pending-pill ${pendingCount === 0 ? 'ok' : ''} ${isFilterActive ? 'sel' : ''}`;
+  btn.textContent = pendingCount === 0
+    ? "✓ Todas as Folgas 2 definidas"
+    : `⚠️ Pendentes de Folga 2: ${pendingCount}`;
+}
+
+function togglePendingFilter() {
+  const sel = document.getElementById('filterFolga');
+  sel.value = sel.value === 'PENDING' ? 'ALL' : 'PENDING';
+  renderTable();
 }
 
 function renderSummary(list) {
@@ -697,7 +988,9 @@ function renderSummary(list) {
     const rec = wkData[emp.id] || {};
     if (counts[emp.folga1] !== undefined) counts[emp.folga1]++;
     if (rec.folga2 && counts[rec.folga2] !== undefined) counts[rec.folga2]++;
-    if (rec.domMes && emp.folga1 !== "DOMINGO" && rec.folga2 !== "DOMINGO") counts["DOMINGO"]++;
+    if (rec.domMes && emp.folga1 !== "DOMINGO" && rec.folga2 !== "DOMINGO") {
+      counts["DOMINGO"]++;
+    }
   });
 
   const bar = document.getElementById('summaryBar');
@@ -721,6 +1014,8 @@ function filterByDay(d) {
 }
 
 function renderTable() {
+  const baseList = getBaseFilteredEmployees();
+  renderPendingCounter(baseList);
   const list = getFilteredEmployees();
   renderSummary(list);
   const wk = getWeekKey();
@@ -733,11 +1028,12 @@ function renderTable() {
     const f2 = rec.folga2 || "";
     const domMes = rec.domMes || "";
     const isNoturno = emp.turno.includes("15h00") || emp.turno.includes("20h00");
+    const conflictMsg = getSundayConflict(emp, rec);
 
-    const mon = getMonday(currentWeekOffset);
+    const sun = getWeekStart(currentWeekOffset);
     const dayCells = DIAS.map((dia, i) => {
-      const d = new Date(mon);
-      d.setDate(mon.getDate() + i);
+      const d = new Date(sun);
+      d.setDate(sun.getDate() + i);
       let cls = "cell-trab", txt = "Trab.";
       if (dia === f1) { cls = "cell-f1"; txt = "F1"; }
       else if (dia === f2) { cls = "cell-f2"; txt = "F2"; }
@@ -745,15 +1041,19 @@ function renderTable() {
       return `<td class="col-day ${cls}" title="${dia}"><span class="dn">${DIAS_CURTO[i]} ${d.getDate()}</span>${txt}</td>`;
     }).join('');
 
-    const optionsF2 = ["", "SEGUNDA", "TERÇA", "QUARTA", "QUINTA", "SEXTA", "SÁBADO", "DOMINGO"]
+    const optionsF2 = ["", ...DIAS]
       .filter(d => d !== f1)
       .map(d => `<option value="${d}" ${f2 === d ? 'selected' : ''}>${d || '— Definir —'}</option>`)
       .join('');
 
     return `
-      <tr>
+      <tr class="${conflictMsg ? 'row-conflict' : ''}">
         <td class="col-num">${index + 1}</td>
-        <td class="col-name"><div class="nm">${emp.nome}</div><div class="sub">${emp.turno}</div></td>
+        <td class="col-name">
+          <div class="nm">${emp.nome}</div>
+          <div class="sub">${emp.turno}</div>
+          ${conflictMsg ? `<span class="conflict-badge" title="${conflictMsg}">⚠️ Conflito no DOM</span>` : ''}
+        </td>
         <td class="col-hora">${emp.entrada} às ${emp.saida}<br><span>Int: ${emp.descanso}</span></td>
         <td class="col-f1" data-label="Folga 1 (fixa)">${f1}</td>
         <td class="col-f2" data-label="Folga 2 (semana)">
@@ -771,11 +1071,110 @@ function renderTable() {
         </td>
         ${dayCells}
         <td class="col-del no-print">
-          <button class="btn-del" onclick="removeEmployee(${emp.id})" title="Remover funcionário" aria-label="Remover ${emp.nome}">✕</button>
+          <div class="row-actions">
+            <button class="btn-icon" onclick="openEmailModal(${emp.id})" title="Enviar folga por e-mail" aria-label="Enviar folga de ${emp.nome} por e-mail">✉️</button>
+            <button class="btn-icon" onclick="openEditEmployee(${emp.id})" title="Editar funcionário" aria-label="Editar ${emp.nome}">✏️</button>
+            <button class="btn-del" onclick="removeEmployee(${emp.id})" title="Remover funcionário" aria-label="Remover ${emp.nome}">✕</button>
+          </div>
         </td>
       </tr>
     `;
   }).join('') || '<tr class="empty"><td colspan="14">Nenhum funcionário encontrado com esses filtros.</td></tr>';
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function applyEmailVars(tpl, emp) {
+  const wk = getWeekKey();
+  const rec = (state.schedules[wk] && state.schedules[wk][emp.id]) || {};
+  const map = {
+    "{nome}": emp.nome,
+    "{turno}": emp.turno,
+    "{folga1}": emp.folga1 ? formatDayWithDate(emp.folga1) : "—",
+    "{folga2}": formatDayWithDate(rec.folga2 || ""),
+    "{domMes}": rec.domMes ? `${rec.domMes} Domingo` : "Não",
+    "{horario}": `${emp.entrada} às ${emp.saida} (Int: ${emp.descanso})`,
+    "{semana}": getWeekLabelText(),
+    "{usuario}": getUserName() || "Isaque Rapiso"
+  };
+  let out = tpl;
+  Object.keys(map).forEach(k => {
+    out = out.split(k).join(map[k]);
+  });
+  return out;
+}
+
+function openEmailModal(empId) {
+  const emp = state.employees.find(e => e.id === empId);
+  if (!emp) return;
+  const wk = getWeekKey();
+  const rec = (state.schedules[wk] && state.schedules[wk][emp.id]) || {};
+  document.getElementById('emailFallbackNote').classList.remove('show');
+  document.getElementById('emailEmpSummary').textContent =
+    `${emp.nome} • F1: ${formatDayWithDate(emp.folga1)} • F2: ${formatDayWithDate(rec.folga2 || "")} • Sem: ${getWeekLabelText()}`;
+  document.getElementById('emailToInput').value = lastEmailTo;
+  document.getElementById('emailSubjectInput').value = applyEmailVars(emailTemplate.subject, emp);
+  document.getElementById('emailBodyInput').value = applyEmailVars(emailTemplate.body, emp);
+  document.getElementById('emailSignatureImg').src = SIGNATURE_IMAGE_DATA_URL;
+  openModal('emailModal');
+}
+
+function saveEmailTemplateFromModal() {
+  const subj = document.getElementById('emailSubjectInput').value.trim() || DEFAULT_EMAIL_SUBJECT;
+  const body = document.getElementById('emailBodyInput').value;
+  emailTemplate = { subject: subj, body };
+  localStorage.setItem('escala5x2_email_tpl', JSON.stringify(emailTemplate));
+  showToast("✓ Modelo de e-mail salvo");
+}
+
+function buildEmailHtml(bodyText) {
+  const cleaned = bodyText.replace(/\n*Atenciosamente,\nIsaque Rapiso\nAssistente Administrativo\nQualibananas LTDA\s*$/i, '');
+  const htmlBody = escapeHtml(cleaned).replace(/\n/g, '<br>');
+  return `<div style="font-family:'Segoe UI',Arial,sans-serif;font-size:14px;color:#0f172a;line-height:1.5;">
+    <div>${htmlBody}</div>
+    <div style="margin-top:16px;">
+      <img src="${SIGNATURE_IMAGE_DATA_URL}" alt="Atenciosamente, Isaque Rapiso — Assistente Administrativo — Qualibananas LTDA" style="max-width:480px;width:100%;height:auto;display:block;">
+    </div>
+  </div>`;
+}
+
+async function copyEmailDraft() {
+  const subj = document.getElementById('emailSubjectInput').value;
+  const body = document.getElementById('emailBodyInput').value;
+  const plainText = `Assunto: ${subj}\n\n${body}`;
+  const htmlContent = buildEmailHtml(body);
+  const noteEl = document.getElementById('emailFallbackNote');
+
+  try {
+    if (navigator.clipboard && window.ClipboardItem) {
+      const item = new ClipboardItem({
+        'text/plain': new Blob([plainText], { type: 'text/plain' }),
+        'text/html': new Blob([htmlContent], { type: 'text/html' })
+      });
+      await navigator.clipboard.write([item]);
+      noteEl.classList.remove('show');
+      showToast("✓ E-mail e assinatura copiados");
+      return;
+    }
+  } catch (_) {}
+
+  noteEl.classList.add('show');
+  navigator.clipboard.writeText(plainText).then(() => showToast("✓ E-mail copiado"));
+}
+
+function launchMailClient() {
+  const to = document.getElementById('emailToInput').value.trim();
+  const subj = encodeURIComponent(document.getElementById('emailSubjectInput').value);
+  const body = encodeURIComponent(document.getElementById('emailBodyInput').value);
+  lastEmailTo = to;
+  localStorage.setItem('escala5x2_email_to', lastEmailTo);
+  window.location.href = `mailto:${encodeURIComponent(to)}?subject=${subj}&body=${body}`;
 }
 
 let currentUser = localStorage.getItem('escala5x2_user') || "";
@@ -850,11 +1249,13 @@ function updateFolga(empId, field, value) {
 
   const emp = state.employees.find(e => e.id === empId);
   const labelField = field === 'folga2' ? 'Folga 2' : 'Domingo do Mês';
-  addLog(`${getUserName()} alterou ${labelField} de ${emp.nome} (${emp.turno}) para "${value || 'Em branco'}" [Sem. ${wk}]`);
+  addLog(`${getUserName()} alterou ${labelField} de ${emp ? emp.nome : `ID ${empId}`} (${emp ? emp.turno : ''}) para "${value || 'Em branco'}" [Sem. ${wk}]`);
 
-  persistData();
+  saveLocalState();
+  enqueueSync('PATCH', `/escala5x2/schedules/${wk}/${empId}.json`, { [field]: value });
   renderTable();
-  showToast("✓ Folga salva");
+  const conflict = emp ? getSundayConflict(emp, state.schedules[wk][empId]) : "";
+  showToast(conflict ? "⚠️ Folga salva com conflito no DOM" : "✓ Folga salva");
 }
 
 let toastTimer = null;
@@ -863,12 +1264,12 @@ function showToast(msg = "✓ Folga salva") {
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 1500);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
 }
 
 function copyPreviousWeek() {
   if (!ensureLoggedIn()) return;
-  const prevWk = formatDateISO(getMonday(currentWeekOffset - 1));
+  const prevWk = formatDateISO(getWeekStart(currentWeekOffset - 1));
   const currWk = getWeekKey();
   if (!state.schedules[prevWk]) {
     alert("Não há folgas lançadas na semana anterior para copiar.");
@@ -877,16 +1278,33 @@ function copyPreviousWeek() {
   if (!confirm("Copiar todas as folgas da semana anterior para a semana atual?")) return;
   state.schedules[currWk] = JSON.parse(JSON.stringify(state.schedules[prevWk]));
   addLog(`${getUserName()} copiou as folgas da semana ${prevWk} para ${currWk}`);
-  persistData();
+  saveLocalState();
+  enqueueSync('PUT', `/escala5x2/schedules/${currWk}.json`, state.schedules[currWk]);
   renderTable();
+  showToast("✓ Semana anterior copiada");
+}
+
+function clearCurrentWeek() {
+  if (!ensureLoggedIn()) return;
+  const currWk = getWeekKey();
+  const label = document.getElementById('weekLabel').textContent;
+  if (!confirm(`Limpar todas as folgas lançadas na ${label}? Esta ação apaga os lançamentos da semana.`)) return;
+  delete state.schedules[currWk];
+  addLog(`${getUserName()} limpou as folgas lançadas da semana ${currWk}`);
+  saveLocalState();
+  enqueueSync('DELETE', `/escala5x2/schedules/${currWk}.json`, null);
+  renderTable();
+  showToast("✓ Folgas da semana limpas");
 }
 
 function addLog(msg) {
   const now = new Date();
   const timeStr = now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
-  state.logs.unshift({ time: timeStr, text: msg });
+  const entry = { time: timeStr, text: msg, ts: Date.now() };
+  state.logs.unshift(entry);
   if (state.logs.length > 100) state.logs.pop();
   renderLogs();
+  enqueueSync('POST', '/escala5x2/logs.json', entry);
 }
 
 function renderLogs() {
@@ -907,55 +1325,121 @@ function clearLogs() {
   if (!ensureLoggedIn()) return;
   if (!confirm("Limpar o histórico de auditoria?")) return;
   state.logs = [];
-  persistData();
+  saveLocalState();
+  enqueueSync('DELETE', '/escala5x2/logs.json', null);
   renderLogs();
 }
 
-function persistData() {
+function saveLocalState() {
   localStorage.setItem('escala5x2_emps', JSON.stringify(state.employees));
   localStorage.setItem('escala5x2_sched', JSON.stringify(state.schedules));
   localStorage.setItem('escala5x2_logs', JSON.stringify(state.logs));
+}
 
-  if (firebaseUrl) {
-    const cleanUrl = firebaseUrl.replace(/\/$/, '') + '/escala5x2.json';
-    fetch(cleanUrl, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(state)
-    }).then(r => {
-      if (r.ok) setSyncStatus(true, "Sincronizado em Tempo Real");
-    }).catch(() => setSyncStatus(false, "Erro de rede (Salvo Local)"));
+function saveQueue() {
+  localStorage.setItem('escala5x2_sync_queue', JSON.stringify(syncQueue));
+}
+
+function enqueueSync(method, path, payload) {
+  if (!firebaseUrl) return;
+  if (method === 'PATCH') {
+    const existing = syncQueue.find(item => item.method === 'PATCH' && item.path === path);
+    if (existing) {
+      existing.payload = { ...existing.payload, ...payload };
+      saveQueue();
+      flushSyncQueue();
+      return;
+    }
+  } else if (method === 'PUT' || method === 'DELETE') {
+    syncQueue = syncQueue.filter(item => item.path !== path);
   }
+  syncQueue.push({ id: Date.now() + Math.random(), method, path, payload });
+  saveQueue();
+  flushSyncQueue();
+}
+
+async function flushSyncQueue() {
+  if (!firebaseUrl || isFlushingQueue || syncQueue.length === 0) return;
+  isFlushingQueue = true;
+  const baseUrl = firebaseUrl.replace(/\/$/, '');
+
+  while (syncQueue.length > 0) {
+    const item = syncQueue[0];
+    try {
+      const opts = {
+        method: item.method,
+        headers: { 'Content-Type': 'application/json' }
+      };
+      if (item.method !== 'DELETE') {
+        opts.body = JSON.stringify(item.payload);
+      }
+      const res = await fetch(baseUrl + item.path, opts);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      syncQueue.shift();
+      saveQueue();
+    } catch (e) {
+      setSyncStatus(false, `Offline (${syncQueue.length} pendente${syncQueue.length > 1 ? 's' : ''})`);
+      isFlushingQueue = false;
+      return;
+    }
+  }
+
+  isFlushingQueue = false;
+  setSyncStatus(true, "Online • Sincronizado");
+}
+
+function normalizeLogsFromCloud(rawLogs) {
+  if (!rawLogs) return [];
+  if (Array.isArray(rawLogs)) return rawLogs.filter(Boolean);
+  return Object.values(rawLogs)
+    .filter(Boolean)
+    .sort((a, b) => (b.ts || 0) - (a.ts || 0))
+    .slice(0, 100);
 }
 
 async function syncFromCloud() {
   if (!firebaseUrl) return;
+  if (syncQueue.length > 0) {
+    await flushSyncQueue();
+    if (syncQueue.length > 0) return;
+  }
   try {
     const cleanUrl = firebaseUrl.replace(/\/$/, '') + '/escala5x2.json';
     const res = await fetch(cleanUrl);
     if (!res.ok) throw new Error();
     const cloudData = await res.json();
     if (cloudData && cloudData.employees) {
-      const novo = JSON.stringify([cloudData.employees, cloudData.schedules || {}, cloudData.logs || []]);
+      const cloudEmps = Array.isArray(cloudData.employees) ? cloudData.employees.filter(Boolean) : Object.values(cloudData.employees);
+      const cloudSched = cloudData.schedules || {};
+      const cloudLogs = normalizeLogsFromCloud(cloudData.logs);
+
+      const novo = JSON.stringify([cloudEmps, cloudSched, cloudLogs]);
       if (novo === JSON.stringify([state.employees, state.schedules, state.logs])) {
         setSyncStatus(true, "Online • Tempo Real Ativo");
         return;
       }
-      state.employees = cloudData.employees;
-      state.schedules = cloudData.schedules || {};
-      state.logs = cloudData.logs || [];
-      localStorage.setItem('escala5x2_emps', JSON.stringify(state.employees));
-      localStorage.setItem('escala5x2_sched', JSON.stringify(state.schedules));
-      localStorage.setItem('escala5x2_logs', JSON.stringify(state.logs));
+      state.employees = cloudEmps;
+      state.schedules = cloudSched;
+      state.logs = cloudLogs;
+      saveLocalState();
       renderTabs();
       renderTable();
       renderLogs();
     } else {
-      persistData();
+      await fetch(cleanUrl, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          employees: state.employees,
+          schedules: state.schedules,
+          logs: state.logs
+        })
+      });
     }
     setSyncStatus(true, "Online • Tempo Real Ativo");
   } catch (e) {
-    setSyncStatus(false, "Offline • Usando Cache Local");
+    const pend = syncQueue.length;
+    setSyncStatus(false, pend ? `Offline (${pend} pendente${pend > 1 ? 's' : ''})` : "Offline • Usando Cache Local");
   }
 }
 
@@ -991,44 +1475,115 @@ function startCloudPolling() {
   pollTimer = setInterval(syncFromCloud, 5000);
 }
 
+window.addEventListener('online', () => {
+  flushSyncQueue().then(syncFromCloud);
+});
+window.addEventListener('offline', () => {
+  setSyncStatus(false, "Sem internet • Salvando Local");
+});
+
+// Funcionários
 function addEmployee() {
   if (!ensureLoggedIn()) return;
   const nome = document.getElementById('newEmpName').value.trim().toUpperCase();
   if (!nome) return alert("Digite o nome do funcionário.");
-  const newId = Math.max(0, ...state.employees.map(e => e.id)) + 1;
+  const newId = Math.max(0, ...state.employees.map(e => Number(e.id) || 0)) + 1;
   state.employees.push({
     id: newId,
     turno: document.getElementById('newEmpTurno').value,
     nome,
-    entrada: document.getElementById('newEmpEnt').value,
-    descanso: document.getElementById('newEmpInt').value,
-    saida: document.getElementById('newEmpSai').value,
+    entrada: document.getElementById('newEmpEnt').value.trim(),
+    descanso: document.getElementById('newEmpInt').value.trim(),
+    saida: document.getElementById('newEmpSai').value.trim(),
     folga1: document.getElementById('newEmpF1').value
   });
   addLog(`${getUserName()} cadastrou o funcionário ${nome}`);
-  persistData();
+  saveLocalState();
+  enqueueSync('PUT', '/escala5x2/employees.json', state.employees);
   renderTabs();
   renderTable();
   document.getElementById('newEmpName').value = "";
   closeModal('empModal');
 }
 
+function openEditEmployee(id) {
+  if (!ensureLoggedIn()) return;
+  const emp = state.employees.find(e => e.id === id);
+  if (!emp) return;
+  document.getElementById('editEmpId').value = emp.id;
+  document.getElementById('editEmpName').value = emp.nome;
+  populateTurnoSelect(document.getElementById('editEmpTurno'), emp.turno);
+  document.getElementById('editEmpEnt').value = emp.entrada;
+  document.getElementById('editEmpInt').value = emp.descanso;
+  document.getElementById('editEmpSai').value = emp.saida;
+  document.getElementById('editEmpF1').value = emp.folga1;
+  openModal('editEmpModal');
+}
+
+function saveEditedEmployee() {
+  if (!ensureLoggedIn()) return;
+  const id = Number(document.getElementById('editEmpId').value);
+  const emp = state.employees.find(e => e.id === id);
+  if (!emp) return;
+
+  const nome = document.getElementById('editEmpName').value.trim().toUpperCase();
+  if (!nome) return alert("Digite o nome do funcionário.");
+
+  const turno = document.getElementById('editEmpTurno').value;
+  const entrada = document.getElementById('editEmpEnt').value.trim();
+  const descanso = document.getElementById('editEmpInt').value.trim();
+  const saida = document.getElementById('editEmpSai').value.trim();
+  const folga1 = document.getElementById('editEmpF1').value;
+
+  const prevFolga1 = emp.folga1;
+  emp.nome = nome;
+  emp.turno = turno;
+  emp.entrada = entrada;
+  emp.descanso = descanso;
+  emp.saida = saida;
+  emp.folga1 = folga1;
+
+  // Se a nova Folga 1 coincidir com a Folga 2 da semana atual, limpa a Folga 2 duplicada
+  const wk = getWeekKey();
+  if (prevFolga1 !== folga1 && state.schedules[wk] && state.schedules[wk][id] && state.schedules[wk][id].folga2 === folga1) {
+    state.schedules[wk][id].folga2 = "";
+    enqueueSync('PATCH', `/escala5x2/schedules/${wk}/${id}.json`, { folga2: "" });
+  }
+
+  addLog(`${getUserName()} editou dados de ${nome} (${turno} • F1: ${folga1})`);
+  saveLocalState();
+  enqueueSync('PUT', '/escala5x2/employees.json', state.employees);
+  renderTabs();
+  renderTable();
+  closeModal('editEmpModal');
+  showToast("✓ Funcionário atualizado");
+}
+
 function removeEmployee(id) {
   if (!ensureLoggedIn()) return;
   const emp = state.employees.find(e => e.id === id);
+  if (!emp) return;
   if (!confirm(`Remover ${emp.nome} da escala?`)) return;
   state.employees = state.employees.filter(e => e.id !== id);
+  Object.keys(state.schedules).forEach(wk => {
+    if (state.schedules[wk] && Object.prototype.hasOwnProperty.call(state.schedules[wk], id)) {
+      delete state.schedules[wk][id];
+      enqueueSync('DELETE', `/escala5x2/schedules/${wk}/${id}.json`, null);
+    }
+  });
   addLog(`${getUserName()} removeu ${emp.nome} da escala`);
-  persistData();
+  saveLocalState();
+  enqueueSync('PUT', '/escala5x2/employees.json', state.employees);
   renderTabs();
   renderTable();
 }
 
+// Exportações & Backup
 function exportCSV() {
   const list = getFilteredEmployees();
   const wk = getWeekKey();
   const wkData = state.schedules[wk] || {};
-  let csv = "\uFEFFTurno;Nome;Entrada;Intervalo;Saida;Folga 1 Fixa;Folga 2 Semana;Dom Mes;SEG;TER;QUA;QUI;SEX;SAB;DOM\n";
+  let csv = "\uFEFFTurno;Nome;Entrada;Intervalo;Saida;Folga 1 Fixa;Folga 2 Semana;Dom Mes;DOM;SEG;TER;QUA;QUI;SEX;SAB\n";
 
   list.forEach(emp => {
     const rec = wkData[emp.id] || {};
@@ -1083,23 +1638,61 @@ function importBackup(event) {
   reader.onload = e => {
     try {
       const parsed = JSON.parse(e.target.result);
-      if (parsed.employees && parsed.schedules) {
-        state = parsed;
-        persistData();
-        renderTabs();
-        renderTable();
-        renderLogs();
-        alert("Backup restaurado com sucesso!");
-      }
+      applyRestoredBackup(parsed);
     } catch { alert("Arquivo de backup inválido."); }
   };
   reader.readAsText(file);
 }
 
+function openTextBackupModal() {
+  document.getElementById('textBackupArea').value = JSON.stringify(state);
+  openModal('textBackupModal');
+}
+
+function copyTextBackup() {
+  const area = document.getElementById('textBackupArea');
+  area.select();
+  navigator.clipboard.writeText(area.value).then(() => showToast("✓ Backup copiado!"));
+}
+
+function restoreTextBackup() {
+  const raw = document.getElementById('textBackupArea').value.trim();
+  if (!raw) return alert("Cole o código de backup primeiro.");
+  try {
+    const parsed = JSON.parse(raw);
+    applyRestoredBackup(parsed);
+    closeModal('textBackupModal');
+  } catch {
+    alert("Código de backup inválido. Verifique se copiou o texto completo.");
+  }
+}
+
+function applyRestoredBackup(parsed) {
+  if (!parsed || !Array.isArray(parsed.employees) || typeof parsed.schedules !== 'object') {
+    alert("Estrutura de backup inválida.");
+    return;
+  }
+  state = {
+    employees: parsed.employees,
+    schedules: parsed.schedules || {},
+    logs: parsed.logs || []
+  };
+  saveLocalState();
+  syncQueue = [];
+  saveQueue();
+  enqueueSync('PUT', '/escala5x2.json', state);
+  renderTabs();
+  renderTable();
+  renderLogs();
+  alert("Backup restaurado com sucesso!");
+}
+
+// Navegação e Modais
 function changeWeek(delta) { currentWeekOffset += delta; updateWeekUI(); renderTable(); }
 function goToday() { currentWeekOffset = 0; updateWeekUI(); renderTable(); }
 function openModal(id) {
   if (id === 'cloudModal') document.getElementById('firebaseUrlInput').value = firebaseUrl;
+  if (id === 'empModal') renderEmpTurnoSelect();
   document.getElementById(id).classList.add('open');
 }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
