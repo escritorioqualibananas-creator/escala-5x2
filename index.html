@@ -97,6 +97,26 @@ select.folga-select.dom{border-color:#cbd5e1;background:#fff}
 .modal code{word-break:break-all}
 .modal input,.modal textarea,.modal select{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;margin:6px 0 10px;background:#fff}
 
+
+/* Tela de Identificação Obrigatória */
+.login-overlay{position:fixed;inset:0;background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
+.login-overlay.hidden{display:none}
+.login-card{background:#fff;border-radius:16px;padding:28px 24px;max-width:420px;width:100%;box-shadow:0 20px 25px -5px rgba(0,0,0,.3);text-align:center}
+.login-icon{width:54px;height:54px;background:var(--primary-light);color:var(--primary);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:12px}
+.login-card h2{font-size:19px;color:var(--text);margin-bottom:6px;font-weight:800}
+.login-card p{font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.45}
+.login-card .field-group{text-align:left;margin-bottom:14px}
+.login-card label{display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:5px}
+.login-card input,.login-card select{width:100%;padding:11px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:15px;background:#fff;color:var(--text)}
+.login-card input:focus,.login-card select:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 3px rgba(30,58,138,.15)}
+.login-card .btn-enter{width:100%;padding:12px;font-size:15px;border-radius:10px;margin-top:4px;background:var(--primary);color:#fff;border:0;font-weight:700;box-shadow:0 4px 6px -1px rgba(30,58,138,.3)}
+.login-card .btn-enter:hover{filter:brightness(1.12)}
+.login-error{color:var(--danger);font-size:12px;font-weight:600;margin-top:6px;display:none;text-align:left}
+
+.user-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.16);padding:5px 10px 5px 12px;border-radius:20px;font-size:12px;font-weight:600;border:1px solid rgba(255,255,255,.22)}
+.user-pill button{background:rgba(255,255,255,.2);color:#fff;border:0;padding:4px 9px;border-radius:12px;font-size:11px;font-weight:700;min-height:auto}
+.user-pill button:hover{background:rgba(255,255,255,.32)}
+
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#166534;color:#fff;padding:9px 18px;border-radius:20px;font-weight:600;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
 .toast.show{opacity:1}
 .print-header{display:none}
@@ -110,7 +130,7 @@ select.folga-select.dom{border-color:#cbd5e1;background:#fff}
   header{padding:10px 12px}
   header h1{font-size:15px}
   .subtitle{display:none}
-  .header-right,.user-box{width:100%}
+  .header-right{width:100%;justify-content:space-between}
   .user-box input{flex:1;width:auto;min-width:0}
   .user-box label{white-space:nowrap}
   input,select,.user-box input,.filters input,.filters select,.modal input,.modal select,select.folga-select{font-size:16px}
@@ -183,15 +203,41 @@ select.folga-select.dom{border-color:#cbd5e1;background:#fff}
 </head>
 <body>
 
+<!-- Tela de Login / Identificação Obrigatória -->
+<div class="login-overlay" id="loginOverlay" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <div class="login-card">
+    <div class="login-icon">🔐</div>
+    <h2 id="loginTitle">Identificação Obrigatória</h2>
+    <p>Informe seu nome antes de acessar a <strong>Escala 5x2</strong>. Todas as alterações ficarão registradas com o seu nome no histórico.</p>
+    <form onsubmit="handleLogin(event)">
+      <div class="field-group">
+        <label for="loginNameInput">Seu Nome Completo (ou Nome e Sobrenome):</label>
+        <input type="text" id="loginNameInput" placeholder="Ex: Isaque Rapiso / Marcos Torres" autocomplete="name" required>
+      </div>
+      <div class="field-group">
+        <label for="loginRoleSelect">Setor / Função:</label>
+        <select id="loginRoleSelect">
+          <option value="Escritório">Escritório / RH</option>
+          <option value="Encarregado">Encarregado / Supervisor</option>
+          <option value="Gerência">Gerência</option>
+          <option value="Outro">Outro</option>
+        </select>
+      </div>
+      <div class="login-error" id="loginError">⚠️ Digite pelo menos nome e sobrenome (mínimo 3 letras).</div>
+      <button type="submit" class="btn-enter">Entrar na Escala ➔</button>
+    </form>
+  </div>
+</div>
+
 <header>
   <div>
     <h1>📋 ESCALA 5x2 — CONTROLE DE FOLGAS SEMANAIS</h1>
     <div class="subtitle">Carga Horária: 8h24/dia (1h intervalo) • 42h semanais • 5 dias trabalhados x 2 folgas</div>
   </div>
   <div class="header-right">
-    <div class="user-box">
-      <label for="responsavelInput">👤 Seu Nome:</label>
-      <input type="text" id="responsavelInput" placeholder="Ex: Encarregado / Escritório" onchange="saveUserName()">
+    <div class="user-pill" title="Usuário logado no sistema">
+      <span>👤 <strong id="loggedUserDisplay">—</strong></span>
+      <button type="button" onclick="logoutUser()" title="Trocar de usuário">Trocar</button>
     </div>
     <span class="badge-sync" id="syncBadge" title="Status da sincronização">
       <span class="dot offline" id="syncDot"></span>
@@ -642,16 +688,72 @@ function renderTable() {
   }).join('') || '<tr class="empty"><td colspan="14">Nenhum funcionário encontrado com esses filtros.</td></tr>';
 }
 
+let currentUser = localStorage.getItem('escala5x2_user') || "";
+
 function getUserName() {
-  const val = document.getElementById('responsavelInput').value.trim();
-  return val || "Usuário Não Identificado";
+  return currentUser.trim();
 }
 
-function saveUserName() {
-  localStorage.setItem('escala5x2_user', document.getElementById('responsavelInput').value.trim());
+function ensureLoggedIn() {
+  if (!getUserName()) {
+    openLoginScreen();
+    return false;
+  }
+  return true;
+}
+
+function openLoginScreen() {
+  document.getElementById('loginOverlay').classList.remove('hidden');
+  setTimeout(() => document.getElementById('loginNameInput').focus(), 50);
+}
+
+function handleLogin(e) {
+  e.preventDefault();
+  const rawName = document.getElementById('loginNameInput').value.trim().replace(/\s+/g, ' ');
+  const role = document.getElementById('loginRoleSelect').value;
+  const errEl = document.getElementById('loginError');
+
+  if (rawName.length < 3) {
+    errEl.style.display = 'block';
+    return;
+  }
+  errEl.style.display = 'none';
+
+  // Formata com Primeira Letra Maiúscula
+  const formattedName = rawName.split(' ').map(p => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase()).join(' ');
+  currentUser = `${formattedName} (${role})`;
+  localStorage.setItem('escala5x2_user', currentUser);
+  localStorage.setItem('escala5x2_user_raw', formattedName);
+  localStorage.setItem('escala5x2_user_role', role);
+
+  applyLoggedUserUI();
+  document.getElementById('loginOverlay').classList.add('hidden');
+}
+
+function logoutUser() {
+  if (!confirm(`Deseja sair de "${currentUser}" para trocar de usuário?`)) return;
+  currentUser = "";
+  localStorage.removeItem('escala5x2_user');
+  document.getElementById('loggedUserDisplay').textContent = "—";
+  document.getElementById('loginNameInput').value = localStorage.getItem('escala5x2_user_raw') || "";
+  openLoginScreen();
+}
+
+function applyLoggedUserUI() {
+  if (currentUser) {
+    document.getElementById('loggedUserDisplay').textContent = currentUser;
+    document.getElementById('loginOverlay').classList.add('hidden');
+  } else {
+    const savedRaw = localStorage.getItem('escala5x2_user_raw') || "";
+    const savedRole = localStorage.getItem('escala5x2_user_role') || "Escritório";
+    document.getElementById('loginNameInput').value = savedRaw;
+    document.getElementById('loginRoleSelect').value = savedRole;
+    openLoginScreen();
+  }
 }
 
 function updateFolga(empId, field, value) {
+  if (!ensureLoggedIn()) { renderTable(); return; }
   const wk = getWeekKey();
   if (!state.schedules[wk]) state.schedules[wk] = {};
   if (!state.schedules[wk][empId]) state.schedules[wk][empId] = {};
@@ -675,6 +777,7 @@ function showToast() {
 }
 
 function copyPreviousWeek() {
+  if (!ensureLoggedIn()) return;
   const prevWk = formatDateISO(getMonday(currentWeekOffset - 1));
   const currWk = getWeekKey();
   if (!state.schedules[prevWk]) {
@@ -711,6 +814,7 @@ function renderLogs() {
 }
 
 function clearLogs() {
+  if (!ensureLoggedIn()) return;
   if (!confirm("Limpar o histórico de auditoria?")) return;
   state.logs = [];
   persistData();
@@ -800,6 +904,7 @@ function startCloudPolling() {
 
 // Funcionários
 function addEmployee() {
+  if (!ensureLoggedIn()) return;
   const nome = document.getElementById('newEmpName').value.trim().toUpperCase();
   if (!nome) return alert("Digite o nome do funcionário.");
   const newId = Math.max(0, ...state.employees.map(e => e.id)) + 1;
@@ -821,6 +926,7 @@ function addEmployee() {
 }
 
 function removeEmployee(id) {
+  if (!ensureLoggedIn()) return;
   const emp = state.employees.find(e => e.id === id);
   if (!confirm(`Remover ${emp.nome} da escala?`)) return;
   state.employees = state.employees.filter(e => e.id !== id);
@@ -913,7 +1019,7 @@ function openModal(id) {
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
 // Init
-document.getElementById('responsavelInput').value = localStorage.getItem('escala5x2_user') || "";
+applyLoggedUserUI();
 updateWeekUI();
 renderTabs();
 renderTable();
