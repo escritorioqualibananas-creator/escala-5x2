@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Controle de Escala 5x2 — Tempo Real</title>
+<style>
+:root{
+  --primary:#1e3a8a;--primary-light:#eff6ff;--accent:#0f766e;--bg:#f1f5f9;--card:#fff;
+  --text:#0f172a;--muted:#64748b;--border:#e2e8f0;--danger:#dc2626;
+  --folga-fixa:#dbeafe;--folga-fixa-txt:#1e40af;--folga-var:#dcfce7;--folga-var-txt:#166534;
+  --folga-dom:#fef3c7;--folga-dom-txt:#92400e;
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+body{background:var(--bg);color:var(--text);font-size:14px;-webkit-text-size-adjust:100%}
+header{background:linear-gradient(135deg,#1e3a8a,#1e40af);color:#fff;padding:12px 20px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+header h1{font-size:17px;font-weight:800}
+.subtitle{font-size:12px;opacity:.85;margin-top:2px}
+.header-right{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.user-box{display:flex;align-items:center;gap:6px;font-size:13px}
+.user-box input{padding:7px 10px;border-radius:8px;border:0;font-size:13px;width:200px}
+.badge-sync{font-size:11px;padding:6px 10px;border-radius:20px;font-weight:600;background:rgba(255,255,255,.15);display:inline-flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:#4ade80}
+.dot.offline{background:#fbbf24}
+
+button{cursor:pointer;border:1px solid #cbd5e1;background:#fff;color:var(--text);padding:8px 13px;border-radius:8px;font-size:13px;font-weight:600;transition:background .15s}
+button:hover{background:#f1f5f9}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #60a5fa;outline-offset:1px}
+button.btn-primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+button.btn-accent{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.btn-primary:hover,button.btn-accent:hover{filter:brightness(1.15)}
+button.btn-danger{background:#fee2e2;color:var(--danger);border-color:#fecaca}
+
+.toolbar{background:var(--card);padding:10px 20px;border-bottom:1px solid var(--border);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.week-nav{display:flex;align-items:center;gap:6px}
+.week-label{font-weight:700;background:var(--primary-light);color:var(--primary);padding:8px 14px;border-radius:8px;border:1px solid #bfdbfe;min-width:220px;text-align:center}
+.actions,.more-actions{display:flex;flex-wrap:wrap;gap:6px}
+#moreBtn{display:none}
+
+.tabs{display:flex;overflow-x:auto;background:var(--card);padding:10px 20px;gap:6px;border-bottom:1px solid var(--border);scrollbar-width:thin}
+.tab{border-radius:20px;white-space:nowrap;background:#f1f5f9;border-color:transparent;color:#334155;flex:none}
+.tab.active,.tab.active:hover{background:var(--primary);color:#fff}
+
+.container{padding:14px 20px;max-width:1500px;margin:0 auto}
+.summary-bar{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:12px}
+.day-card{background:var(--card);border-color:var(--border);border-radius:10px;padding:8px 4px;text-align:center}
+.day-card .d-name{display:block;font-size:11px;font-weight:700;color:var(--muted)}
+.day-card .d-count{display:block;font-size:20px;font-weight:800;color:var(--primary)}
+.day-card .d-count small{font-size:11px;font-weight:500;color:var(--muted)}
+.day-card.warn{border-color:#f59e0b;background:#fffbeb}
+.day-card.warn .d-count{color:#b45309}
+.day-card.sel{border-color:var(--primary);box-shadow:0 0 0 2px var(--primary)}
+
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
+.filters input,.filters select{padding:9px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;background:#fff}
+.filters input{width:300px}
+.legend{font-size:11px;color:var(--muted);margin-left:auto;display:flex;flex-wrap:wrap;gap:6px}
+.legend b{padding:2px 7px;border-radius:5px}
+
+.table-wrap{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:auto;max-height:75vh}
+table{width:100%;border-collapse:separate;border-spacing:0;min-width:940px}
+th,td{border-bottom:1px solid var(--border);padding:7px 8px;text-align:left}
+th{background:#f8fafc;font-size:11px;text-transform:uppercase;color:#334155;position:sticky;top:0;z-index:2}
+tbody tr:hover td{background:#f8fafc}
+.col-num{width:34px;text-align:center;color:var(--muted);font-weight:600}
+.col-name{min-width:220px}
+.nm{font-weight:700;font-size:13px}
+.sub{font-size:11px;color:var(--muted)}
+.col-hora{font-size:12px;color:#475569;white-space:nowrap}
+.col-f1{font-weight:700;font-size:12px;color:var(--folga-fixa-txt)}
+.col-day{width:58px;text-align:center;font-size:11px;font-weight:700;padding-left:2px;padding-right:2px}
+th.col-day{text-align:center}
+.dn{display:none}
+.cell-trab{color:#94a3b8;font-weight:500}
+.cell-f1,tbody tr:hover td.cell-f1{background:var(--folga-fixa);color:var(--folga-fixa-txt)}
+.cell-f2,tbody tr:hover td.cell-f2{background:var(--folga-var);color:var(--folga-var-txt)}
+.cell-dom,tbody tr:hover td.cell-dom{background:var(--folga-dom);color:var(--folga-dom-txt)}
+select.folga-select{padding:7px 8px;border-radius:8px;border:1px solid #f59e0b;background:#fffbeb;font-size:12px;font-weight:700;width:100%;min-width:100px;cursor:pointer;color:var(--text)}
+select.folga-select.has-val{border-color:#16a34a;background:#f0fdf4;color:#166534}
+select.folga-select.dom{border-color:#cbd5e1;background:#fff}
+.btn-del{border:0;background:transparent;color:#94a3b8;padding:6px 9px}
+.empty td{text-align:center;padding:30px;color:var(--muted);grid-column:1/-1}
+
+.grid-bottom{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px}
+.panel h3{font-size:13px;margin-bottom:8px;color:var(--primary);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.log-list{max-height:220px;overflow-y:auto;font-size:12px;display:flex;flex-direction:column;gap:5px}
+.log-item{padding:6px 9px;background:#f8fafc;border-left:3px solid var(--primary);border-radius:4px}
+.log-time{color:var(--muted);font-size:10px}
+
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:50;align-items:center;justify-content:center;padding:14px}
+.modal-backdrop.open{display:flex}
+.modal{background:#fff;border-radius:14px;max-width:540px;width:100%;max-height:90vh;overflow-y:auto;padding:20px}
+.modal h2{font-size:16px;margin-bottom:10px;color:var(--primary)}
+.modal p,.modal li{font-size:13px;line-height:1.5;color:#334155;margin-bottom:6px}
+.modal code{word-break:break-all}
+.modal input,.modal textarea,.modal select{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;margin:6px 0 10px;background:#fff}
+
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#166534;color:#fff;padding:9px 18px;border-radius:20px;font-weight:600;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+.toast.show{opacity:1}
+.print-header{display:none}
+
+@media screen and (max-width:850px){
+  .grid-bottom{grid-template-columns:1fr}
+}
+
+/* Celular: cada linha vira um cartão */
+@media screen and (max-width:760px){
+  header{padding:10px 12px}
+  header h1{font-size:15px}
+  .subtitle{display:none}
+  .header-right,.user-box{width:100%}
+  .user-box input{flex:1;width:auto;min-width:0}
+  .user-box label{white-space:nowrap}
+  input,select,.user-box input,.filters input,.filters select,.modal input,.modal select,select.folga-select{font-size:16px}
+  button{min-height:42px}
+
+  .toolbar{position:sticky;top:0;z-index:20;padding:8px 10px;gap:8px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+  .week-nav{width:100%}
+  .week-nav .txt{display:none}
+  .week-label{flex:1;min-width:0;font-size:13px;padding:10px 4px}
+  .actions{width:100%}
+  .actions>button{flex:1;padding:8px}
+  #moreBtn{display:block;flex:0 0 auto}
+  .more-actions{display:none;width:100%;grid-template-columns:1fr}
+  .more-actions.open{display:grid}
+
+  .tabs{padding:8px 10px}
+  .container{padding:10px}
+  .summary-bar{gap:4px}
+  .day-card{padding:6px 0;min-width:0}
+  .day-card .d-pre,.day-card .d-count small{display:none}
+  .day-card .d-count{font-size:17px}
+  .filters input,.filters select{width:100%}
+  .legend{margin-left:0}
+
+  .table-wrap{background:transparent;border:0;max-height:none;overflow:visible}
+  table,tbody{display:block;min-width:0;width:100%}
+  thead{display:none}
+  tbody tr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:4px;row-gap:8px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:10px}
+  td{display:block;border:0;padding:0;min-width:0}
+  tbody tr:hover td:not(.col-day){background:transparent}
+  .col-num{display:none}
+  .col-name{grid-column:1/7;min-width:0}
+  .nm{font-size:14px;line-height:1.25}
+  .col-del{grid-column:7;grid-row:1;text-align:right}
+  .col-hora{grid-column:1/-1;white-space:normal}
+  .col-hora br{display:none}
+  .col-hora span::before{content:" • "}
+  .col-f1{grid-column:1/4}
+  .col-f2{grid-column:4/-1}
+  .col-dom{grid-column:1/-1}
+  .col-dom.none{display:none}
+  td[data-label]::before{content:attr(data-label);display:block;font-size:10px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:3px}
+  .col-f1{font-size:13px}
+  .col-f1::after{content:"";display:block}
+  select.folga-select{min-height:42px;min-width:0}
+  .col-day{width:auto;padding:5px 0;border-radius:7px;background:#f8fafc}
+  .dn{display:block;font-size:9px;opacity:.75;margin-bottom:2px}
+  .empty{display:block!important}
+
+  .modal-backdrop{align-items:flex-end;padding:0}
+  .modal{border-radius:16px 16px 0 0}
+}
+
+@media print{
+  @page{size:A4 landscape;margin:8mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  header,.toolbar,.tabs,.filters,.grid-bottom,.summary-bar,.toast,.no-print{display:none!important}
+  body{background:#fff;font-size:9px}
+  .container{padding:0;max-width:100%}
+  .print-header{display:block;margin-bottom:8px;border-bottom:2px solid #000;padding-bottom:4px}
+  .table-wrap{max-height:none;overflow:visible;border:0}
+  table{min-width:0;border-collapse:collapse}
+  th,td{padding:2px 4px;border:1px solid #94a3b8;position:static}
+  .col-name{min-width:0}
+  .nm{font-size:9px}.sub,.col-hora,.col-f1,.col-day{font-size:8px}
+  tr{break-inside:avoid}
+  select.folga-select{border:0;appearance:none;background:transparent;padding:0;min-width:0;font-size:9px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>📋 ESCALA 5x2 — CONTROLE DE FOLGAS SEMANAIS</h1>
+    <div class="subtitle">Carga Horária: 8h24/dia (1h intervalo) • 42h semanais • 5 dias trabalhados x 2 folgas</div>
+  </div>
+  <div class="header-right">
+    <div class="user-box">
+      <label for="responsavelInput">👤 Seu Nome:</label>
+      <input type="text" id="responsavelInput" placeholder="Ex: Encarregado / Escritório" onchange="saveUserName()">
+    </div>
+    <span class="badge-sync" id="syncBadge" title="Status da sincronização">
+      <span class="dot offline" id="syncDot"></span>
+      <span id="syncText">Modo Local (Configure Nuvem)</span>
+    </span>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="week-nav">
+    <button onclick="changeWeek(-1)" aria-label="Semana anterior">◀<span class="txt"> Semana Ant.</span></button>
+    <div class="week-label" id="weekLabel">Carregando semana...</div>
+    <button onclick="changeWeek(1)" aria-label="Próxima semana"><span class="txt">Próx. Semana </span>▶</button>
+    <button onclick="goToday()" title="Voltar para semana atual">Hoje</button>
+  </div>
+  <div class="actions">
+    <button class="btn-accent" onclick="copyPreviousWeek()" title="Copia as folgas da semana anterior para esta semana">📋 Repetir semana anterior</button>
+    <button onclick="openModal('empModal')">➕ Funcionário</button>
+    <button id="moreBtn" onclick="document.getElementById('moreActions').classList.toggle('open')">⋯ Mais</button>
+    <div class="more-actions" id="moreActions">
+      <button onclick="exportCSV()">📥 Baixar Excel (CSV)</button>
+      <button onclick="window.print()">🖨️ Imprimir A4</button>
+      <button class="btn-primary" onclick="openModal('cloudModal')">☁️ Sincronizar</button>
+    </div>
+  </div>
+</div>
+
+<div class="tabs" id="turnoTabs"></div>
+
+<div class="container">
+  <div class="print-header">
+    <strong id="printTitle" style="font-size:14px;">ESCALA 5x2</strong> — <span id="printWeek"></span>
+  </div>
+
+  <!-- Resumo de Folgas por Dia -->
+  <div class="summary-bar" id="summaryBar"></div>
+
+  <!-- Filtros -->
+  <div class="filters">
+    <input type="text" id="searchInput" placeholder="🔍 Buscar funcionário por nome..." oninput="renderTable()">
+    <select id="filterFolga" onchange="renderTable()">
+      <option value="ALL">Todos os funcionários</option>
+      <option value="PENDING">⚠️ Sem Folga 2 definida</option>
+      <option value="SEGUNDA">Folga na Segunda</option>
+      <option value="TERÇA">Folga na Terça</option>
+      <option value="QUARTA">Folga na Quarta</option>
+      <option value="QUINTA">Folga na Quinta</option>
+      <option value="SEXTA">Folga na Sexta</option>
+      <option value="SÁBADO">Folga no Sábado</option>
+      <option value="DOMINGO">Folga no Domingo</option>
+    </select>
+    <span class="legend">
+      <b style="color:var(--folga-fixa-txt);background:var(--folga-fixa)">F1 = Folga Fixa</b>
+      <b style="color:var(--folga-var-txt);background:var(--folga-var)">F2 = Folga Semanal</b>
+      <b style="color:var(--folga-dom-txt);background:var(--folga-dom)">DOM = Domingo do Mês</b>
+    </span>
+  </div>
+
+  <!-- Tabela Principal -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th class="col-num">Nº</th>
+          <th>Funcionário / Turno</th>
+          <th>Horário / Intervalo</th>
+          <th>Folga 1 (Fixa)</th>
+          <th>Folga 2 (Escolha Semanal)</th>
+          <th>Dom. Mês (Noturno)</th>
+          <th class="col-day" id="th-SEGUNDA">SEG</th>
+          <th class="col-day" id="th-TERÇA">TER</th>
+          <th class="col-day" id="th-QUARTA">QUA</th>
+          <th class="col-day" id="th-QUINTA">QUI</th>
+          <th class="col-day" id="th-SEXTA">SEX</th>
+          <th class="col-day" id="th-SÁBADO">SÁB</th>
+          <th class="col-day" id="th-DOMINGO">DOM</th>
+          <th class="no-print" style="width:36px;"></th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <!-- Painel do Escritório: Histórico em Tempo Real + Resumo -->
+  <div class="grid-bottom">
+    <div class="panel">
+      <h3>
+        <span>🕵️ Histórico de Alterações (Auditoria Escritório)</span>
+        <button onclick="clearLogs()" style="font-size:10px; padding:2px 6px;">Limpar</button>
+      </h3>
+      <div class="log-list" id="logList"></div>
+    </div>
+    <div class="panel">
+      <h3>
+        <span>💾 Backup Rápido (Celular / PC)</span>
+      </h3>
+      <p style="font-size:11px; color:var(--muted); margin-bottom:8px;">
+        Caso precise salvar uma cópia de segurança manual ou transferir dados offline entre aparelhos:
+      </p>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button onclick="downloadBackup()">⬇️ Baixar Backup (.json)</button>
+        <button onclick="document.getElementById('importFile').click()">⬆️ Restaurar Backup</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
+        <button onclick="copyWhatsAppSummary()">📱 Copiar Resumo p/ WhatsApp</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Configuração Nuvem (Firebase Realtime Database) -->
+<div class="toast" id="toast" role="status">✓ Folga salva</div>
+
+<div class="modal-backdrop" id="cloudModal">
+  <div class="modal">
+    <h2>☁️ Sincronização em Tempo Real (Todos os Celulares e PCs)</h2>
+    <p>Para que todos os encarregados e o escritório alterem e vejam as folgas <strong>ao mesmo tempo</strong>:</p>
+    <ol style="padding-left:18px; margin-bottom:10px;">
+      <li>Acesse <strong>console.firebase.google.com</strong> (conta Google gratuita) e crie um projeto.</li>
+      <li>No menu lateral, clique em <strong>Criação &gt; Realtime Database &gt; Criar banco de dados</strong> (inicie em <em>modo de teste</em>).</li>
+      <li>Copie a URL do banco (ex: <code>https://sua-escala-default-rtdb.firebaseio.com</code>) e cole abaixo:</li>
+    </ol>
+    <label style="font-size:12px; font-weight:700;">URL do Firebase Realtime Database:</label>
+    <input type="url" id="firebaseUrlInput" placeholder="https://seu-projeto-default-rtdb.firebaseio.com">
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button onclick="closeModal('cloudModal')">Cancelar</button>
+      <button class="btn-danger" onclick="disconnectCloud()">Desconectar</button>
+      <button class="btn-primary" onclick="saveCloudConfig()">Salvar e Conectar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Adicionar Funcionário -->
+<div class="modal-backdrop" id="empModal">
+  <div class="modal">
+    <h2>➕ Adicionar Novo Funcionário</h2>
+    <label style="font-size:12px; font-weight:700;">Nome Completo:</label>
+    <input type="text" id="newEmpName" placeholder="NOME DO FUNCIONÁRIO">
+    <label style="font-size:12px; font-weight:700;">Turno / Setor:</label>
+    <select id="newEmpTurno">
+      <option>Turno 07h00 (Motoboy/Supervisor)</option>
+      <option>Turno 08h00</option>
+      <option>Escritório (08h00)</option>
+      <option>Turno 15h00</option>
+      <option>Turno 20h00</option>
+      <option>Turno 00h00</option>
+      <option>Promotores</option>
+    </select>
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+      <div>
+        <label style="font-size:11px; font-weight:700;">Entrada:</label>
+        <input type="text" id="newEmpEnt" value="08h00">
+      </div>
+      <div>
+        <label style="font-size:11px; font-weight:700;">Intervalo:</label>
+        <input type="text" id="newEmpInt" value="12h às 13h">
+      </div>
+      <div>
+        <label style="font-size:11px; font-weight:700;">Saída:</label>
+        <input type="text" id="newEmpSai" value="17h24">
+      </div>
+    </div>
+    <label style="font-size:12px; font-weight:700;">Folga 1 (Fixa):</label>
+    <select id="newEmpF1">
+      <option value="DOMINGO">DOMINGO</option>
+      <option value="SÁBADO">SÁBADO</option>
+    </select>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button onclick="closeModal('empModal')">Cancelar</button>
+      <button class="btn-primary" onclick="addEmployee()">Adicionar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DIAS = ["SEGUNDA", "TERÇA", "QUARTA", "QUINTA", "SEXTA", "SÁBADO", "DOMINGO"];
+const DIAS_CURTO = ["SEG", "TER", "QUA", "QUI", "SEX", "SÁB", "DOM"];
+
+const INITIAL_EMPLOYEES = [
+  // Turno 07h00 (Motoboy/Supervisor)
+  {id:1, turno:"Turno 07h00 (Motoboy/Supervisor)", nome:"ARTEMIS MARTINS DE PAIVA", entrada:"07h00", descanso:"11h às 12h", saida:"16h24", folga1:"DOMINGO"},
+  {id:2, turno:"Turno 07h00 (Motoboy/Supervisor)", nome:"ARNALDO MARTINS DE PAIVA", entrada:"07h00", descanso:"11h às 12h", saida:"16h24", folga1:"DOMINGO"},
+  {id:3, turno:"Turno 07h00 (Motoboy/Supervisor)", nome:"CARLOS EDUARDO FRANCO TAMIOZZO", entrada:"07h00", descanso:"11h às 12h", saida:"16h24", folga1:"DOMINGO"},
+  {id:4, turno:"Turno 07h00 (Motoboy/Supervisor)", nome:"DOUGLAS SOARES XAVIER", entrada:"07h00", descanso:"11h às 12h", saida:"16h24", folga1:"DOMINGO"},
+  {id:5, turno:"Turno 07h00 (Motoboy/Supervisor)", nome:"GABRIEL SANTANNA COUTINHO", entrada:"07h00", descanso:"11h às 12h", saida:"16h24", folga1:"DOMINGO"},
+  {id:6, turno:"Turno 07h00 (Motoboy/Supervisor)", nome:"ISAQUE SA FARIAS DA SILVA", entrada:"07h00", descanso:"11h às 12h", saida:"16h24", folga1:"DOMINGO"},
+  {id:7, turno:"Turno 07h00 (Motoboy/Supervisor)", nome:"LUIS HENRIQUE DUDA MENDES", entrada:"07h00", descanso:"11h às 12h", saida:"16h24", folga1:"DOMINGO"},
+  {id:8, turno:"Turno 07h00 (Motoboy/Supervisor)", nome:"MATHEUS CALHEIROS DA CUNHA", entrada:"07h00", descanso:"11h às 12h", saida:"16h24", folga1:"DOMINGO"},
+  {id:9, turno:"Turno 07h00 (Motoboy/Supervisor)", nome:"OTAVIO GOMES LIMA", entrada:"07h00", descanso:"11h às 12h", saida:"16h24", folga1:"DOMINGO"},
+  {id:10, turno:"Turno 07h00 (Motoboy/Supervisor)", nome:"RAFAEL DE SOUZA MAGALHÃES", entrada:"07h00", descanso:"11h às 12h", saida:"16h24", folga1:"DOMINGO"},
+  {id:11, turno:"Turno 07h00 (Motoboy/Supervisor)", nome:"RODRIGO FRANCISCO DE PAULA SILVA", entrada:"07h00", descanso:"11h às 12h", saida:"16h24", folga1:"DOMINGO"},
+  {id:12, turno:"Turno 07h00 (Motoboy/Supervisor)", nome:"RÔMULO OLIVEIRA CALAZANS", entrada:"07h00", descanso:"11h às 12h", saida:"16h24", folga1:"DOMINGO"},
+  {id:13, turno:"Turno 07h00 (Motoboy/Supervisor)", nome:"VICTOR HUGO ANDRADE AMORIM SILVA", entrada:"07h00", descanso:"11h às 12h", saida:"16h24", folga1:"DOMINGO"},
+  // Turno 08h00
+  {id:14, turno:"Turno 08h00", nome:"EMMANUEL DOMINGOS LOPES VIANA", entrada:"08h00", descanso:"12h às 13h", saida:"17h24", folga1:"DOMINGO"},
+  {id:15, turno:"Turno 08h00", nome:"FRANCISCO ANTONIO DA COSTA", entrada:"08h00", descanso:"12h às 13h", saida:"17h24", folga1:"DOMINGO"},
+  {id:16, turno:"Turno 08h00", nome:"GILSON SILVA DOS SANTOS", entrada:"08h00", descanso:"12h às 13h", saida:"17h24", folga1:"DOMINGO"},
+  {id:17, turno:"Turno 08h00", nome:"ISAIAS OBED BEI GOMEZ", entrada:"08h00", descanso:"12h às 13h", saida:"17h24", folga1:"DOMINGO"},
+  {id:18, turno:"Turno 08h00", nome:"JOAB PEREIRA FROZ", entrada:"08h00", descanso:"12h às 13h", saida:"17h24", folga1:"DOMINGO"},
+  {id:19, turno:"Turno 08h00", nome:"JONATHAN LUIZ DA SILVA GUIMARÃES", entrada:"08h00", descanso:"12h às 13h", saida:"17h24", folga1:"DOMINGO"},
+  {id:20, turno:"Turno 08h00", nome:"JOSE MANOEL DA SILVA", entrada:"08h00", descanso:"12h às 13h", saida:"17h24", folga1:"DOMINGO"},
+  {id:21, turno:"Turno 08h00", nome:"LUIZ PAULO FERREIRA SOARES", entrada:"08h00", descanso:"12h às 13h", saida:"17h24", folga1:"DOMINGO"},
+  {id:22, turno:"Turno 08h00", nome:"PEDRO VENANCIO ALVES RANGEL", entrada:"08h00", descanso:"12h às 13h", saida:"17h24", folga1:"DOMINGO"},
+  {id:23, turno:"Turno 08h00", nome:"WEDSON MENDES CALDAS", entrada:"08h00", descanso:"12h às 13h", saida:"17h24", folga1:"DOMINGO"},
+  {id:24, turno:"Turno 08h00", nome:"MARCOS VINICIUS DE SOUZA SILVA", entrada:"07h00", descanso:"12h às 13h", saida:"16h24", folga1:"DOMINGO"},
+  {id:25, turno:"Turno 08h00", nome:"JOSE WILSON VERISSIMO DA SILVA", entrada:"08h00", descanso:"12h às 13h", saida:"17h24", folga1:"DOMINGO"},
+  {id:26, turno:"Turno 08h00", nome:"RICARDO GUIMARAES DE LIMA", entrada:"07h00", descanso:"11h às 12h", saida:"16h24", folga1:"DOMINGO"},
+  {id:27, turno:"Turno 08h00", nome:"THIAGO MENDES SALLES", entrada:"07h00", descanso:"11h às 12h", saida:"16h24", folga1:"DOMINGO"},
+  {id:28, turno:"Turno 08h00", nome:"RAFAEL SANT'ANNA DA SILVA", entrada:"08h00", descanso:"12h às 13h", saida:"17h24", folga1:"DOMINGO"},
+  // Escritório (08h00)
+  {id:29, turno:"Escritório (08h00)", nome:"ELIZABETH FONSECA RODRIGUES ANDRADE CAMPOS", entrada:"08h00", descanso:"12h às 13h", saida:"17h24", folga1:"DOMINGO"},
+  {id:30, turno:"Escritório (08h00)", nome:"ELLUARDO MIZON FIRMINO DE FARIAS", entrada:"08h00", descanso:"12h às 13h", saida:"17h24", folga1:"DOMINGO"},
+  {id:31, turno:"Escritório (08h00)", nome:"KAIO LOUREIRO DOS SANTOS", entrada:"08h00", descanso:"12h às 13h", saida:"17h24", folga1:"DOMINGO"},
+  {id:32, turno:"Escritório (08h00)", nome:"MARCOS VINICIUS DO CARMO TORRES", entrada:"08h00", descanso:"12h às 13h", saida:"17h24", folga1:"DOMINGO"},
+  {id:33, turno:"Escritório (08h00)", nome:"ISAQUE RAPISO MACEDO", entrada:"08h00", descanso:"12h às 13h", saida:"17h24", folga1:"DOMINGO"},
+  // Turno 15h00
+  {id:34, turno:"Turno 15h00", nome:"CARLOS ALBERTO DA HORA JUNIOR", entrada:"15h00", descanso:"19h às 20h", saida:"00h24", folga1:"SÁBADO"},
+  {id:35, turno:"Turno 15h00", nome:"CLEBER SUHET RIBEIRO", entrada:"15h00", descanso:"19h às 20h", saida:"00h24", folga1:"SÁBADO"},
+  {id:36, turno:"Turno 15h00", nome:"GLAUCIO ANDRADE ALVES DOS SANTOS JUNIOR", entrada:"15h00", descanso:"19h às 20h", saida:"00h24", folga1:"SÁBADO"},
+  {id:37, turno:"Turno 15h00", nome:"FELIPE DA SILVA FEITOSA", entrada:"15h00", descanso:"19h às 20h", saida:"00h24", folga1:"SÁBADO"},
+  // Turno 20h00
+  {id:38, turno:"Turno 20h00", nome:"CARLOS FABIANO COUTINHO MONTEIRO", entrada:"20h00", descanso:"00h às 01h", saida:"05h24", folga1:"SÁBADO"},
+  {id:39, turno:"Turno 20h00", nome:"FABRICIO COSTA PINTO", entrada:"20h00", descanso:"00h às 01h", saida:"05h24", folga1:"SÁBADO"},
+  {id:40, turno:"Turno 20h00", nome:"HILTON SOARES ELEUTERIO", entrada:"20h00", descanso:"00h às 01h", saida:"05h24", folga1:"SÁBADO"},
+  {id:41, turno:"Turno 20h00", nome:"JAIME FAGUNDES COSTA", entrada:"20h00", descanso:"00h às 01h", saida:"05h24", folga1:"SÁBADO"},
+  {id:42, turno:"Turno 20h00", nome:"JOÃO CLAUDIO DE JESUS COSTA", entrada:"20h00", descanso:"00h às 01h", saida:"05h24", folga1:"SÁBADO"},
+  {id:43, turno:"Turno 20h00", nome:"JOSE LUIZ ANDRADE DA SILVA", entrada:"20h00", descanso:"00h às 01h", saida:"05h24", folga1:"SÁBADO"},
+  {id:44, turno:"Turno 20h00", nome:"LEONARDO ALEXANDRE DOS SANTOS", entrada:"20h00", descanso:"00h às 01h", saida:"05h24", folga1:"SÁBADO"},
+  {id:45, turno:"Turno 20h00", nome:"LUCAS RICARDO OLIVEIRA E SILVA", entrada:"20h00", descanso:"00h às 01h", saida:"05h24", folga1:"SÁBADO"},
+  {id:46, turno:"Turno 20h00", nome:"MARCOS ANTONIO FARIAS LIOBA", entrada:"20h00", descanso:"00h às 01h", saida:"05h24", folga1:"SÁBADO"},
+  {id:47, turno:"Turno 20h00", nome:"MARCOS FRANCISCO CORDEIRO", entrada:"20h00", descanso:"00h às 01h", saida:"05h24", folga1:"SÁBADO"},
+  {id:48, turno:"Turno 20h00", nome:"SILVIO ARAUJO DA SILVA", entrada:"20h00", descanso:"00h às 01h", saida:"05h24", folga1:"SÁBADO"},
+  {id:49, turno:"Turno 20h00", nome:"THALIS MOTTA PONTES", entrada:"20h00", descanso:"00h às 01h", saida:"05h24", folga1:"SÁBADO"},
+  {id:50, turno:"Turno 20h00", nome:"MARCIO GLEYSON PEREIRA DA SILVA", entrada:"20h00", descanso:"00h às 01h", saida:"05h24", folga1:"SÁBADO"},
+  {id:51, turno:"Turno 20h00", nome:"YAN PACHECO DA COSTA JOAQUIM", entrada:"20h00", descanso:"00h às 01h", saida:"05h24", folga1:"SÁBADO"},
+  {id:52, turno:"Turno 20h00", nome:"ELISMAR DE ARAUJO SILVA JUNIOR", entrada:"20h00", descanso:"00h às 01h", saida:"05h24", folga1:"SÁBADO"},
+  {id:53, turno:"Turno 20h00", nome:"RAFAEL SILVA DO COUTO", entrada:"20h00", descanso:"00h às 01h", saida:"05h24", folga1:"SÁBADO"},
+  // Turno 00h00
+  {id:54, turno:"Turno 00h00", nome:"EDUARDO DA SILVA LUIZ", entrada:"00h00", descanso:"04h às 05h", saida:"09h24", folga1:"DOMINGO"},
+  {id:55, turno:"Turno 00h00", nome:"EMERSON ANTUNES OLIVEIRA", entrada:"00h00", descanso:"04h às 05h", saida:"09h24", folga1:"DOMINGO"},
+  {id:56, turno:"Turno 00h00", nome:"JOAO PEREIRA DE SOUSA", entrada:"00h00", descanso:"04h às 05h", saida:"09h24", folga1:"DOMINGO"},
+  {id:57, turno:"Turno 00h00", nome:"JULIO CEZAR OLIVEIRA LIMA", entrada:"00h00", descanso:"04h às 05h", saida:"09h24", folga1:"DOMINGO"},
+  {id:58, turno:"Turno 00h00", nome:"MARCELO MENES FERREIRA", entrada:"00h00", descanso:"04h às 05h", saida:"09h24", folga1:"DOMINGO"},
+  {id:59, turno:"Turno 00h00", nome:"MARCELO SANTANA DOS SANTOS", entrada:"00h00", descanso:"04h às 05h", saida:"09h24", folga1:"DOMINGO"},
+  {id:60, turno:"Turno 00h00", nome:"MATIAS CONCEIÇÃO DE JESUS", entrada:"00h00", descanso:"04h às 05h", saida:"09h24", folga1:"DOMINGO"},
+  {id:61, turno:"Turno 00h00", nome:"VINICIUS DE JESUS MEDEIROS", entrada:"00h00", descanso:"04h às 05h", saida:"09h24", folga1:"DOMINGO"},
+  {id:62, turno:"Turno 00h00", nome:"ALEX DOS SANTOS", entrada:"00h00", descanso:"04h às 05h", saida:"09h24", folga1:"DOMINGO"},
+  {id:63, turno:"Turno 00h00", nome:"JONAS SILVA DE ARAUJO", entrada:"00h00", descanso:"04h às 05h", saida:"09h24", folga1:"DOMINGO"},
+  {id:64, turno:"Turno 00h00", nome:"JORGE HENRIQUE MARTINS DA CONCEIÇÃO", entrada:"00h00", descanso:"04h às 05h", saida:"09h24", folga1:"DOMINGO"},
+  {id:65, turno:"Turno 00h00", nome:"LUIZ FERNANDO ROSA BARBOSA", entrada:"00h00", descanso:"04h às 05h", saida:"09h24", folga1:"DOMINGO"},
+  {id:66, turno:"Turno 00h00", nome:"LUIZ VICTOR DE FREITAS MORET", entrada:"00h00", descanso:"04h às 05h", saida:"09h24", folga1:"DOMINGO"},
+  {id:67, turno:"Turno 00h00", nome:"RENATO RODRIGUES DOS SANTOS", entrada:"00h00", descanso:"04h às 05h", saida:"09h24", folga1:"DOMINGO"},
+  {id:68, turno:"Turno 00h00", nome:"THIAGO DE OLIVEIRA PEREIRA", entrada:"00h00", descanso:"04h às 05h", saida:"09h24", folga1:"DOMINGO"},
+  {id:69, turno:"Turno 00h00", nome:"TIAGO DA SILVA SANTOS", entrada:"00h00", descanso:"04h às 05h", saida:"09h24", folga1:"DOMINGO"},
+  {id:70, turno:"Turno 00h00", nome:"AILTON ARAUJO CONCEIÇÃO", entrada:"00h00", descanso:"04h às 05h", saida:"09h24", folga1:"DOMINGO"},
+  {id:71, turno:"Turno 00h00", nome:"MARLLON SIMPLICIO", entrada:"00h00", descanso:"04h às 05h", saida:"09h24", folga1:"DOMINGO"},
+  {id:72, turno:"Turno 00h00", nome:"MAYCONN DA SILVA COUTO", entrada:"00h00", descanso:"04h às 05h", saida:"09h24", folga1:"DOMINGO"},
+  // Promotores
+  {id:73, turno:"Promotores", nome:"CLEYSON PARDINI", entrada:"07h00", descanso:"11h às 12h", saida:"16h24", folga1:"DOMINGO"},
+  {id:74, turno:"Promotores", nome:"ISAC RIBEIRO DE LIMA", entrada:"06h30", descanso:"10h30 às 11h30", saida:"15h54", folga1:"DOMINGO"},
+  {id:75, turno:"Promotores", nome:"IZAAC AMBROSIO DA SILVA NETO", entrada:"07h00", descanso:"11h às 12h", saida:"16h24", folga1:"DOMINGO"},
+  {id:76, turno:"Promotores", nome:"LORRAN DE OLIVEIRA ROCHA", entrada:"07h00", descanso:"11h às 12h", saida:"16h24", folga1:"DOMINGO"},
+  {id:77, turno:"Promotores", nome:"MAIK JUNIOR DE SOUZA RIBEIRO", entrada:"07h00", descanso:"11h às 12h", saida:"16h24", folga1:"DOMINGO"},
+  {id:78, turno:"Promotores", nome:"MARCOS VINICIUS FIGUEIREDO FERREIRA", entrada:"07h00", descanso:"11h às 12h", saida:"16h24", folga1:"DOMINGO"},
+  {id:79, turno:"Promotores", nome:"MATHEUS DOS SANTOS ARAUJO", entrada:"07h00", descanso:"11h às 12h", saida:"16h24", folga1:"DOMINGO"},
+  {id:80, turno:"Promotores", nome:"MOISES FERREIRA SANTOS", entrada:"06h00", descanso:"10h às 11h", saida:"15h24", folga1:"DOMINGO"},
+  {id:81, turno:"Promotores", nome:"PAULO ROBERTO DE LIMA ROCHA", entrada:"06h00", descanso:"10h às 11h", saida:"15h24", folga1:"DOMINGO"},
+  {id:82, turno:"Promotores", nome:"RUAN SANTANA MENEZES", entrada:"06h00", descanso:"10h às 11h", saida:"15h24", folga1:"DOMINGO"}
+];
+
+let state = {
+  employees: JSON.parse(localStorage.getItem('escala5x2_emps')) || INITIAL_EMPLOYEES,
+  schedules: JSON.parse(localStorage.getItem('escala5x2_sched')) || {}, // { "2026-12-14": { empId: { folga2: "QUARTA", domMes: "1º" } } }
+  logs: JSON.parse(localStorage.getItem('escala5x2_logs')) || []
+};
+
+let currentWeekOffset = 0;
+let activeTab = "TODOS";
+let firebaseUrl = localStorage.getItem('escala5x2_fb_url') || "";
+let pollTimer = null;
+
+function getMonday(offsetWeeks = 0) {
+  const now = new Date();
+  const day = now.getDay();
+  const diff = now.getDate() - day + (day === 0 ? -6 : 1) + (offsetWeeks * 7);
+  const mon = new Date(now.setDate(diff));
+  mon.setHours(0,0,0,0);
+  return mon;
+}
+
+function formatDateISO(d) {
+  return d.toISOString().split('T')[0];
+}
+
+function formatDateBR(d) {
+  return String(d.getDate()).padStart(2,'0') + '/' + String(d.getMonth()+1).padStart(2,'0');
+}
+
+function getWeekKey() {
+  return formatDateISO(getMonday(currentWeekOffset));
+}
+
+function updateWeekUI() {
+  const mon = getMonday(currentWeekOffset);
+  const sun = new Date(mon);
+  sun.setDate(mon.getDate() + 6);
+  const label = `${formatDateBR(mon)} a ${formatDateBR(sun)}/${sun.getFullYear()}`;
+  document.getElementById('weekLabel').textContent = `Semana: ${label}`;
+  document.getElementById('printWeek').textContent = `Semana: ${label}`;
+
+  DIAS.forEach((dia, idx) => {
+    const d = new Date(mon);
+    d.setDate(mon.getDate() + idx);
+    document.getElementById(`th-${dia}`).innerHTML = `${DIAS_CURTO[idx]}<br><span style="font-weight:400;color:#64748b">${formatDateBR(d)}</span>`;
+  });
+}
+
+function renderTabs() {
+  const turnos = ["TODOS", ...new Set(state.employees.map(e => e.turno))];
+  const container = document.getElementById('turnoTabs');
+  container.innerHTML = turnos.map(t => {
+    const count = t === "TODOS" ? state.employees.length : state.employees.filter(e => e.turno === t).length;
+    return `<button class="tab ${activeTab === t ? 'active' : ''}" onclick="setTab('${t}')">${t} (${count})</button>`;
+  }).join('');
+}
+
+function setTab(t) {
+  activeTab = t;
+  document.getElementById('printTitle').textContent = `ESCALA 5x2 — ${t}`;
+  renderTabs();
+  renderTable();
+}
+
+function semAcento(t) {
+  return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+}
+
+function getFilteredEmployees() {
+  const q = semAcento(document.getElementById('searchInput').value.trim());
+  const fFilter = document.getElementById('filterFolga').value;
+  const wk = getWeekKey();
+  const wkData = state.schedules[wk] || {};
+
+  return state.employees.filter(emp => {
+    if (activeTab !== "TODOS" && emp.turno !== activeTab) return false;
+    if (q && !semAcento(emp.nome).includes(q)) return false;
+    const rec = wkData[emp.id] || {};
+    const f1 = emp.folga1;
+    const f2 = rec.folga2 || "";
+    const domExtra = rec.domMes ? "DOMINGO" : "";
+    if (fFilter === "PENDING" && f2 !== "") return false;
+    if (fFilter !== "ALL" && fFilter !== "PENDING") {
+      if (f1 !== fFilter && f2 !== fFilter && domExtra !== fFilter) return false;
+    }
+    return true;
+  });
+}
+
+function renderSummary(list) {
+  const wk = getWeekKey();
+  const wkData = state.schedules[wk] || {};
+  const counts = {};
+  DIAS.forEach(d => counts[d] = 0);
+
+  list.forEach(emp => {
+    const rec = wkData[emp.id] || {};
+    if (counts[emp.folga1] !== undefined) counts[emp.folga1]++;
+    if (rec.folga2 && counts[rec.folga2] !== undefined) counts[rec.folga2]++;
+    if (rec.domMes && emp.folga1 !== "DOMINGO" && rec.folga2 !== "DOMINGO") counts["DOMINGO"]++;
+  });
+
+  const bar = document.getElementById('summaryBar');
+  bar.innerHTML = DIAS.map((d, i) => {
+    const c = counts[d];
+    const isHigh = (d !== "DOMINGO" && d !== "SÁBADO" && list.length > 0 && c >= Math.ceil(list.length * 0.35));
+    const sel = document.getElementById('filterFolga').value === d;
+    return `
+      <button class="day-card ${isHigh ? 'warn' : ''} ${sel ? 'sel' : ''}" onclick="filterByDay('${d}')" title="Ver quem folga: ${d}">
+        <span class="d-name"><span class="d-pre">FOLGAS </span>${DIAS_CURTO[i]}</span>
+        <span class="d-count">${c} <small>/ ${list.length}</small></span>
+      </button>
+    `;
+  }).join('');
+}
+
+function filterByDay(d) {
+  const f = document.getElementById('filterFolga');
+  f.value = f.value === d ? 'ALL' : d;
+  renderTable();
+}
+
+function renderTable() {
+  const list = getFilteredEmployees();
+  renderSummary(list);
+  const wk = getWeekKey();
+  const wkData = state.schedules[wk] || {};
+  const tbody = document.getElementById('tableBody');
+
+  tbody.innerHTML = list.map((emp, index) => {
+    const rec = wkData[emp.id] || {};
+    const f1 = emp.folga1;
+    const f2 = rec.folga2 || "";
+    const domMes = rec.domMes || "";
+    const isNoturno = emp.turno.includes("15h00") || emp.turno.includes("20h00");
+
+    const mon = getMonday(currentWeekOffset);
+    const dayCells = DIAS.map((dia, i) => {
+      const d = new Date(mon);
+      d.setDate(mon.getDate() + i);
+      let cls = "cell-trab", txt = "Trab.";
+      if (dia === f1) { cls = "cell-f1"; txt = "F1"; }
+      else if (dia === f2) { cls = "cell-f2"; txt = "F2"; }
+      else if (dia === "DOMINGO" && domMes) { cls = "cell-dom"; txt = "DOM"; }
+      return `<td class="col-day ${cls}" title="${dia}"><span class="dn">${DIAS_CURTO[i]} ${d.getDate()}</span>${txt}</td>`;
+    }).join('');
+
+    const optionsF2 = ["", "SEGUNDA", "TERÇA", "QUARTA", "QUINTA", "SEXTA", "SÁBADO", "DOMINGO"]
+      .filter(d => d !== f1)
+      .map(d => `<option value="${d}" ${f2 === d ? 'selected' : ''}>${d || '— Definir —'}</option>`)
+      .join('');
+
+    return `
+      <tr>
+        <td class="col-num">${index + 1}</td>
+        <td class="col-name"><div class="nm">${emp.nome}</div><div class="sub">${emp.turno}</div></td>
+        <td class="col-hora">${emp.entrada} às ${emp.saida}<br><span>Int: ${emp.descanso}</span></td>
+        <td class="col-f1" data-label="Folga 1 (fixa)">${f1}</td>
+        <td class="col-f2" data-label="Folga 2 (semana)">
+          <select class="folga-select ${f2 ? 'has-val' : ''}" aria-label="Folga 2 de ${emp.nome}" onchange="updateFolga(${emp.id}, 'folga2', this.value)">
+            ${optionsF2}
+          </select>
+        </td>
+        <td class="col-dom ${isNoturno ? '' : 'none'}" data-label="Domingo do mês">
+          ${isNoturno ? `
+            <select class="folga-select dom" onchange="updateFolga(${emp.id}, 'domMes', this.value)">
+              <option value="">Não</option>
+              ${['1º','2º','3º','4º','5º'].map(n => `<option value="${n}" ${domMes===n?'selected':''}>${n} Dom</option>`).join('')}
+            </select>
+          ` : '<span class="sub">—</span>'}
+        </td>
+        ${dayCells}
+        <td class="col-del no-print">
+          <button class="btn-del" onclick="removeEmployee(${emp.id})" title="Remover funcionário" aria-label="Remover ${emp.nome}">✕</button>
+        </td>
+      </tr>
+    `;
+  }).join('') || '<tr class="empty"><td colspan="14">Nenhum funcionário encontrado com esses filtros.</td></tr>';
+}
+
+function getUserName() {
+  const val = document.getElementById('responsavelInput').value.trim();
+  return val || "Usuário Não Identificado";
+}
+
+function saveUserName() {
+  localStorage.setItem('escala5x2_user', document.getElementById('responsavelInput').value.trim());
+}
+
+function updateFolga(empId, field, value) {
+  const wk = getWeekKey();
+  if (!state.schedules[wk]) state.schedules[wk] = {};
+  if (!state.schedules[wk][empId]) state.schedules[wk][empId] = {};
+  state.schedules[wk][empId][field] = value;
+
+  const emp = state.employees.find(e => e.id === empId);
+  const labelField = field === 'folga2' ? 'Folga 2' : 'Domingo do Mês';
+  addLog(`${getUserName()} alterou ${labelField} de ${emp.nome} (${emp.turno}) para "${value || 'Em branco'}" [Sem. ${wk}]`);
+
+  persistData();
+  renderTable();
+  showToast();
+}
+
+let toastTimer = null;
+function showToast() {
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1500);
+}
+
+function copyPreviousWeek() {
+  const prevWk = formatDateISO(getMonday(currentWeekOffset - 1));
+  const currWk = getWeekKey();
+  if (!state.schedules[prevWk]) {
+    alert("Não há folgas lançadas na semana anterior para copiar.");
+    return;
+  }
+  if (!confirm("Copiar todas as folgas da semana anterior para a semana atual?")) return;
+  state.schedules[currWk] = JSON.parse(JSON.stringify(state.schedules[prevWk]));
+  addLog(`${getUserName()} copiou as folgas da semana ${prevWk} para ${currWk}`);
+  persistData();
+  renderTable();
+}
+
+function addLog(msg) {
+  const now = new Date();
+  const timeStr = now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+  state.logs.unshift({ time: timeStr, text: msg });
+  if (state.logs.length > 100) state.logs.pop();
+  renderLogs();
+}
+
+function renderLogs() {
+  const el = document.getElementById('logList');
+  if (!state.logs.length) {
+    el.innerHTML = `<div style="color:var(--muted); font-size:11px;">Nenhuma alteração registrada ainda.</div>`;
+    return;
+  }
+  el.innerHTML = state.logs.map(l => `
+    <div class="log-item">
+      <div class="log-time">${l.time}</div>
+      <div>${l.text}</div>
+    </div>
+  `).join('');
+}
+
+function clearLogs() {
+  if (!confirm("Limpar o histórico de auditoria?")) return;
+  state.logs = [];
+  persistData();
+  renderLogs();
+}
+
+// Persistência Local + Firebase REST Tempo Real
+function persistData() {
+  localStorage.setItem('escala5x2_emps', JSON.stringify(state.employees));
+  localStorage.setItem('escala5x2_sched', JSON.stringify(state.schedules));
+  localStorage.setItem('escala5x2_logs', JSON.stringify(state.logs));
+
+  if (firebaseUrl) {
+    const cleanUrl = firebaseUrl.replace(/\/$/, '') + '/escala5x2.json';
+    fetch(cleanUrl, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(state)
+    }).then(r => {
+      if (r.ok) setSyncStatus(true, "Sincronizado em Tempo Real");
+    }).catch(() => setSyncStatus(false, "Erro de rede (Salvo Local)"));
+  }
+}
+
+async function syncFromCloud() {
+  if (!firebaseUrl) return;
+  try {
+    const cleanUrl = firebaseUrl.replace(/\/$/, '') + '/escala5x2.json';
+    const res = await fetch(cleanUrl);
+    if (!res.ok) throw new Error();
+    const cloudData = await res.json();
+    // Não redesenha com uma lista aberta nem quando nada mudou
+    if (document.activeElement && document.activeElement.tagName === 'SELECT') return;
+    if (cloudData && cloudData.employees) {
+      const novo = JSON.stringify([cloudData.employees, cloudData.schedules || {}, cloudData.logs || []]);
+      if (novo === JSON.stringify([state.employees, state.schedules, state.logs])) {
+        setSyncStatus(true, "Online • Tempo Real Ativo");
+        return;
+      }
+      state.employees = cloudData.employees;
+      state.schedules = cloudData.schedules || {};
+      state.logs = cloudData.logs || [];
+      localStorage.setItem('escala5x2_emps', JSON.stringify(state.employees));
+      localStorage.setItem('escala5x2_sched', JSON.stringify(state.schedules));
+      localStorage.setItem('escala5x2_logs', JSON.stringify(state.logs));
+      renderTabs();
+      renderTable();
+      renderLogs();
+    } else {
+      persistData(); // Inicializa nuvem com os 82 funcionários
+    }
+    setSyncStatus(true, "Online • Tempo Real Ativo");
+  } catch (e) {
+    setSyncStatus(false, "Offline • Usando Cache Local");
+  }
+}
+
+function setSyncStatus(online, text) {
+  document.getElementById('syncDot').className = online ? 'dot' : 'dot offline';
+  document.getElementById('syncText').textContent = text;
+}
+
+function saveCloudConfig() {
+  const url = document.getElementById('firebaseUrlInput').value.trim();
+  if (!url.startsWith('https://')) {
+    alert("Insira uma URL válida começando com https://");
+    return;
+  }
+  firebaseUrl = url;
+  localStorage.setItem('escala5x2_fb_url', url);
+  closeModal('cloudModal');
+  startCloudPolling();
+}
+
+function disconnectCloud() {
+  firebaseUrl = "";
+  localStorage.removeItem('escala5x2_fb_url');
+  if (pollTimer) clearInterval(pollTimer);
+  setSyncStatus(false, "Modo Local");
+  closeModal('cloudModal');
+}
+
+function startCloudPolling() {
+  if (pollTimer) clearInterval(pollTimer);
+  if (!firebaseUrl) return;
+  syncFromCloud();
+  pollTimer = setInterval(syncFromCloud, 5000); // Atualiza a cada 5 segundos
+}
+
+// Funcionários
+function addEmployee() {
+  const nome = document.getElementById('newEmpName').value.trim().toUpperCase();
+  if (!nome) return alert("Digite o nome do funcionário.");
+  const newId = Math.max(0, ...state.employees.map(e => e.id)) + 1;
+  state.employees.push({
+    id: newId,
+    turno: document.getElementById('newEmpTurno').value,
+    nome,
+    entrada: document.getElementById('newEmpEnt').value,
+    descanso: document.getElementById('newEmpInt').value,
+    saida: document.getElementById('newEmpSai').value,
+    folga1: document.getElementById('newEmpF1').value
+  });
+  addLog(`${getUserName()} cadastrou o funcionário ${nome}`);
+  persistData();
+  renderTabs();
+  renderTable();
+  document.getElementById('newEmpName').value = "";
+  closeModal('empModal');
+}
+
+function removeEmployee(id) {
+  const emp = state.employees.find(e => e.id === id);
+  if (!confirm(`Remover ${emp.nome} da escala?`)) return;
+  state.employees = state.employees.filter(e => e.id !== id);
+  addLog(`${getUserName()} removeu ${emp.nome} da escala`);
+  persistData();
+  renderTabs();
+  renderTable();
+}
+
+// Exportações & Backup
+function exportCSV() {
+  const list = getFilteredEmployees();
+  const wk = getWeekKey();
+  const wkData = state.schedules[wk] || {};
+  let csv = "\uFEFFTurno;Nome;Entrada;Intervalo;Saida;Folga 1 Fixa;Folga 2 Semana;Dom Mes;SEG;TER;QUA;QUI;SEX;SAB;DOM\n";
+
+  list.forEach(emp => {
+    const rec = wkData[emp.id] || {};
+    const f2 = rec.folga2 || "";
+    const dom = rec.domMes || "";
+    const diasCols = DIAS.map(d => d === emp.folga1 ? "FOLGA 1" : (d === f2 ? "FOLGA 2" : (d === "DOMINGO" && dom ? `DOM (${dom})` : "TRABALHO")));
+    csv += `${emp.turno};${emp.nome};${emp.entrada};${emp.descanso};${emp.saida};${emp.folga1};${f2};${dom};${diasCols.join(';')}\n`;
+  });
+
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Escala_5x2_${wk}_${activeTab.replace(/[^a-zA-Z0-9]/g,'_')}.csv`;
+  a.click();
+}
+
+function copyWhatsAppSummary() {
+  const list = getFilteredEmployees();
+  const wk = getWeekKey();
+  const wkData = state.schedules[wk] || {};
+  let txt = `*ESCALA 5x2 — ${activeTab}*\n*${document.getElementById('weekLabel').textContent}*\n\n`;
+
+  DIAS.forEach(dia => {
+    const folgando = list.filter(emp => {
+      const rec = wkData[emp.id] || {};
+      return emp.folga1 === dia || rec.folga2 === dia || (dia === "DOMINGO" && rec.domMes);
+    });
+    if (folgando.length) {
+      txt += `*${dia}:*\n`;
+      folgando.forEach(e => {
+        const tipo = e.folga1 === dia ? "F1" : "F2";
+        txt += `• ${e.nome} (${tipo})\n`;
+      });
+      txt += `\n`;
+    }
+  });
+  navigator.clipboard.writeText(txt).then(() => alert("Resumo copiado! Cole direto no WhatsApp."));
+}
+
+function downloadBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `backup_escala5x2_${formatDateISO(new Date())}.json`;
+  a.click();
+}
+
+function importBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (parsed.employees && parsed.schedules) {
+        state = parsed;
+        persistData();
+        renderTabs();
+        renderTable();
+        renderLogs();
+        alert("Backup restaurado com sucesso!");
+      }
+    } catch { alert("Arquivo de backup inválido."); }
+  };
+  reader.readAsText(file);
+}
+
+// Navegação e Modais
+function changeWeek(delta) { currentWeekOffset += delta; updateWeekUI(); renderTable(); }
+function goToday() { currentWeekOffset = 0; updateWeekUI(); renderTable(); }
+function openModal(id) {
+  if (id === 'cloudModal') document.getElementById('firebaseUrlInput').value = firebaseUrl;
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// Init
+document.getElementById('responsavelInput').value = localStorage.getItem('escala5x2_user') || "";
+updateWeekUI();
+renderTabs();
+renderTable();
+renderLogs();
+if (firebaseUrl) startCloudPolling();
+</script>
+</body>
+</html>
