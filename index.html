@@ -18,18 +18,17 @@ header{background:linear-gradient(135deg,#1e3a8a,#1e40af);color:#fff;padding:12p
 header h1{font-size:17px;font-weight:800}
 .subtitle{font-size:12px;opacity:.85;margin-top:2px}
 .header-right{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.user-box{display:flex;align-items:center;gap:6px;font-size:13px}
-.user-box input{padding:7px 10px;border-radius:8px;border:0;font-size:13px;width:200px}
 .badge-sync{font-size:11px;padding:6px 10px;border-radius:20px;font-weight:600;background:rgba(255,255,255,.15);display:inline-flex;align-items:center;gap:6px}
 .dot{width:8px;height:8px;border-radius:50%;background:#4ade80}
 .dot.offline{background:#fbbf24}
 
 button{cursor:pointer;border:1px solid #cbd5e1;background:#fff;color:var(--text);padding:8px 13px;border-radius:8px;font-size:13px;font-weight:600;transition:background .15s}
-button:hover{background:#f1f5f9}
+button:hover:not(:disabled){background:#f1f5f9}
+button:disabled{opacity:.45;cursor:not-allowed}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #60a5fa;outline-offset:1px}
 button.btn-primary{background:var(--primary);color:#fff;border-color:var(--primary)}
 button.btn-accent{background:var(--accent);color:#fff;border-color:var(--accent)}
-button.btn-primary:hover,button.btn-accent:hover{filter:brightness(1.15)}
+button.btn-primary:hover:not(:disabled),button.btn-accent:hover:not(:disabled){filter:brightness(1.15)}
 button.btn-danger{background:#fee2e2;color:var(--danger);border-color:#fecaca}
 
 .toolbar{background:var(--card);padding:10px 20px;border-bottom:1px solid var(--border);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
@@ -83,12 +82,13 @@ th.col-day{text-align:center}
 select.folga-select{padding:7px 8px;border-radius:8px;border:1px solid #f59e0b;background:#fffbeb;font-size:12px;font-weight:700;width:100%;min-width:100px;cursor:pointer;color:var(--text)}
 select.folga-select.has-val{border-color:#16a34a;background:#f0fdf4;color:#166534}
 select.folga-select.dom{border-color:#cbd5e1;background:#fff}
+select.folga-select:disabled{opacity:.65;cursor:not-allowed}
 .row-actions{display:inline-flex;align-items:center;gap:2px}
 .btn-icon{border:0;background:transparent;color:#64748b;padding:6px 7px;font-size:13px}
-.btn-icon:hover{color:var(--primary);background:#eff6ff}
+.btn-icon:hover:not(:disabled){color:var(--primary);background:#eff6ff}
 .btn-del{border:0;background:transparent;color:#94a3b8;padding:6px 7px}
-.btn-del:hover{color:var(--danger);background:#fee2e2}
-.empty td{text-align:center;padding:30px;color:var(--muted);grid-column:1/-1}
+.btn-del:hover:not(:disabled){color:var(--danger);background:#fee2e2}
+.empty td{text-align:center;padding:30px;color:var(--muted)}
 
 .grid-bottom{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 .panel{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px}
@@ -100,6 +100,7 @@ select.folga-select.dom{border-color:#cbd5e1;background:#fff}
 .modal-backdrop{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:50;align-items:center;justify-content:center;padding:14px}
 .modal-backdrop.open{display:flex}
 .modal{background:#fff;border-radius:14px;max-width:560px;width:100%;max-height:90vh;overflow-y:auto;padding:20px}
+.modal.modal-wide{max-width:780px}
 .modal h2{font-size:16px;margin-bottom:10px;color:var(--primary)}
 .modal p,.modal li{font-size:13px;line-height:1.5;color:#334155;margin-bottom:6px}
 .modal code,.modal pre{word-break:break-all;background:#f1f5f9;padding:2px 5px;border-radius:4px;font-size:11px}
@@ -117,20 +118,34 @@ select.folga-select.dom{border-color:#cbd5e1;background:#fff}
 .turno-edit-row small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
 .turno-edit-row input{margin:4px 0 0}
 
-/* Tela de Identificação Obrigatória */
+/* Usuários e Permissões */
+.perm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px;margin:8px 0 12px}
+.perm-item{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#1e293b;cursor:pointer}
+.perm-item input[type="checkbox"]{width:auto;margin:0;cursor:pointer}
+.users-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.user-card{border:1px solid var(--border);background:#f8fafc;border-radius:10px;padding:10px 12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.user-card.inactive{opacity:.6;background:#f1f5f9}
+.role-tag{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:700;background:#dbeafe;color:#1e40af}
+.role-tag.admin{background:#fef3c7;color:#92400e}
+.role-tag.consulta{background:#e2e8f0;color:#334155}
+.perm-badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.perm-chip{font-size:10px;padding:2px 6px;border-radius:6px;background:#e0f2fe;color:#0369a1;font-weight:600}
+
+/* Tela de Identificação e Senha */
 .login-overlay{position:fixed;inset:0;background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 100%);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
 .login-overlay.hidden{display:none}
-.login-card{background:#fff;border-radius:16px;padding:28px 24px;max-width:420px;width:100%;box-shadow:0 20px 25px -5px rgba(0,0,0,.3);text-align:center}
+.login-card{background:#fff;border-radius:16px;padding:28px 24px;max-width:430px;width:100%;box-shadow:0 20px 25px -5px rgba(0,0,0,.3);text-align:center}
 .login-icon{width:54px;height:54px;background:var(--primary-light);color:var(--primary);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:12px}
 .login-card h2{font-size:19px;color:var(--text);margin-bottom:6px;font-weight:800}
-.login-card p{font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.45}
-.login-card .field-group{text-align:left;margin-bottom:14px}
-.login-card label{display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:5px}
-.login-card input,.login-card select{width:100%;padding:11px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:15px;background:#fff;color:var(--text)}
+.login-card p{font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.45}
+.login-card .field-group{text-align:left;margin-bottom:12px}
+.login-card label{display:block;font-size:12px;font-weight:700;color:#334155;margin-bottom:4px}
+.login-card input,.login-card select{width:100%;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:14px;background:#fff;color:var(--text)}
 .login-card input:focus,.login-card select:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 3px rgba(30,58,138,.15)}
-.login-card .btn-enter{width:100%;padding:12px;font-size:15px;border-radius:10px;margin-top:4px;background:var(--primary);color:#fff;border:0;font-weight:700;box-shadow:0 4px 6px -1px rgba(30,58,138,.3)}
+.login-card .btn-enter{width:100%;padding:12px;font-size:15px;border-radius:10px;margin-top:6px;background:var(--primary);color:#fff;border:0;font-weight:700;box-shadow:0 4px 6px -1px rgba(30,58,138,.3)}
 .login-card .btn-enter:hover{filter:brightness(1.12)}
 .login-error{color:var(--danger);font-size:12px;font-weight:600;margin-top:6px;display:none;text-align:left}
+.login-hint{margin-top:12px;font-size:11px;color:var(--muted);background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:8px;text-align:left}
 
 .user-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.16);padding:5px 10px 5px 12px;border-radius:20px;font-size:12px;font-weight:600;border:1px solid rgba(255,255,255,.22)}
 .user-pill button{background:rgba(255,255,255,.2);color:#fff;border:0;padding:4px 9px;border-radius:12px;font-size:11px;font-weight:700;min-height:auto}
@@ -144,15 +159,12 @@ select.folga-select.dom{border-color:#cbd5e1;background:#fff}
   .grid-bottom{grid-template-columns:1fr}
 }
 
-/* Celular: cada linha vira um cartão */
 @media screen and (max-width:760px){
   header{padding:10px 12px}
   header h1{font-size:15px}
   .subtitle{display:none}
   .header-right{width:100%;justify-content:space-between}
-  .user-box input{flex:1;width:auto;min-width:0}
-  .user-box label{white-space:nowrap}
-  input,select,.user-box input,.filters input,.filters select,.modal input,.modal select,select.folga-select{font-size:16px}
+  input,select,.filters input,.filters select,.modal input,.modal select,select.folga-select{font-size:16px}
   button{min-height:42px}
 
   .toolbar{position:sticky;top:0;z-index:20;padding:8px 10px;gap:8px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
@@ -222,29 +234,39 @@ select.folga-select.dom{border-color:#cbd5e1;background:#fff}
 </head>
 <body>
 
-<!-- Tela de Login / Identificação Obrigatória -->
+<!-- Tela de Login: Nome, Cargo e Senha -->
 <div class="login-overlay" id="loginOverlay" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
   <div class="login-card">
     <div class="login-icon">🔐</div>
-    <h2 id="loginTitle">Identificação Obrigatória</h2>
-    <p>Informe seu nome antes de acessar a <strong>Escala 5x2</strong>. Todas as alterações ficarão registradas com o seu nome no histórico.</p>
+    <h2 id="loginTitle">Acesso à Escala 5x2</h2>
+    <p>Entre com seu <strong>Nome</strong>, <strong>Cargo</strong> e <strong>Senha</strong> cadastrados pelo Administrador.</p>
     <form onsubmit="handleLogin(event)">
       <div class="field-group">
-        <label for="loginNameInput">Seu Nome Completo (ou Nome e Sobrenome):</label>
-        <input type="text" id="loginNameInput" placeholder="Ex: Isaque Rapiso / Marcos Torres" autocomplete="name" required>
+        <label for="loginNameInput">Nome:</label>
+        <input type="text" id="loginNameInput" placeholder="Ex: Administrador ou Marcos Torres" autocomplete="username" required>
       </div>
       <div class="field-group">
-        <label for="loginRoleSelect">Setor / Função:</label>
-        <select id="loginRoleSelect">
-          <option value="Escritório">Escritório / RH</option>
-          <option value="Encarregado">Encarregado / Supervisor</option>
-          <option value="Gerência">Gerência</option>
-          <option value="Outro">Outro</option>
-        </select>
+        <label for="loginRoleInput">Cargo:</label>
+        <input type="text" id="loginRoleInput" list="cargosSugeridos" placeholder="Ex: Administrador, Encarregado, RH" required>
+        <datalist id="cargosSugeridos">
+          <option value="Administrador">
+          <option value="Encarregado">
+          <option value="Supervisor">
+          <option value="Escritório / RH">
+          <option value="Gerência">
+          <option value="Consulta">
+        </datalist>
       </div>
-      <div class="login-error" id="loginError">⚠️ Digite pelo menos nome e sobrenome (mínimo 3 letras).</div>
+      <div class="field-group">
+        <label for="loginPassInput">Senha:</label>
+        <input type="password" id="loginPassInput" placeholder="Digite sua senha" autocomplete="current-password" required>
+      </div>
+      <div class="login-error" id="loginError">⚠️ Nome, cargo ou senha inválidos (ou usuário inativo).</div>
       <button type="submit" class="btn-enter">Entrar na Escala ➔</button>
     </form>
+    <div class="login-hint">
+      <strong>Primeiro acesso (Admin):</strong> Nome: <code>Administrador</code> • Cargo: <code>Administrador</code> • Senha: <code>1234</code>
+    </div>
   </div>
 </div>
 
@@ -256,7 +278,7 @@ select.folga-select.dom{border-color:#cbd5e1;background:#fff}
   <div class="header-right">
     <div class="user-pill" title="Usuário logado no sistema">
       <span>👤 <strong id="loggedUserDisplay">—</strong></span>
-      <button type="button" onclick="logoutUser()" title="Trocar de usuário">Trocar</button>
+      <button type="button" onclick="logoutUser()" title="Sair / Trocar de usuário">Sair</button>
     </div>
     <span class="badge-sync" id="syncBadge" title="Status da sincronização">
       <span class="dot offline" id="syncDot"></span>
@@ -273,15 +295,16 @@ select.folga-select.dom{border-color:#cbd5e1;background:#fff}
     <button onclick="goToday()" title="Voltar para semana atual">Hoje</button>
   </div>
   <div class="actions">
-    <button class="btn-accent" onclick="copyPreviousWeek()" title="Copia as folgas da semana anterior para esta semana">📋 Repetir semana anterior</button>
-    <button class="btn-danger" onclick="clearCurrentWeek()" title="Limpa todas as folgas lançadas nesta semana">🧹 Limpar semana</button>
-    <button onclick="openModal('empModal')">➕ Funcionário</button>
-    <button onclick="openTurnosModal()" title="Alterar nomes dos turnos">✏️ Turnos</button>
+    <button class="btn-accent" id="btnRepeatWeek" onclick="copyPreviousWeek()" title="Copia as folgas da semana anterior para esta semana">📋 Repetir semana anterior</button>
+    <button class="btn-danger" id="btnClearWeek" onclick="clearCurrentWeek()" title="Limpa todas as folgas lançadas nesta semana">🧹 Limpar semana</button>
+    <button id="btnAddEmp" onclick="openModal('empModal')">➕ Funcionário</button>
+    <button id="btnTurnos" onclick="openTurnosModal()" title="Alterar nomes dos turnos">✏️ Turnos</button>
+    <button class="btn-primary" id="btnUsersAdmin" onclick="openUsersModal()" style="display:none" title="Criar perfis e definir permissões">🛡️ Perfis e Acessos</button>
     <button id="moreBtn" onclick="document.getElementById('moreActions').classList.toggle('open')">⋯ Mais</button>
     <div class="more-actions" id="moreActions">
-      <button onclick="exportCSV()">📥 Baixar Excel (CSV)</button>
+      <button id="btnExportCsv" onclick="exportCSV()">📥 Baixar Excel (CSV)</button>
       <button onclick="window.print()">🖨️ Imprimir A4</button>
-      <button class="btn-primary" onclick="openModal('cloudModal')">☁️ Sincronizar</button>
+      <button class="btn-primary" id="btnCloud" onclick="openModal('cloudModal')">☁️ Sincronizar</button>
     </div>
   </div>
 </div>
@@ -354,7 +377,7 @@ select.folga-select.dom{border-color:#cbd5e1;background:#fff}
     <div class="panel">
       <h3>
         <span>🕵️ Histórico de Alterações (Auditoria Escritório)</span>
-        <button onclick="clearLogs()" style="font-size:10px; padding:2px 6px;">Limpar</button>
+        <button id="btnClearLogs" onclick="clearLogs()" style="font-size:10px; padding:2px 6px;">Limpar</button>
       </h3>
       <div class="log-list" id="logList"></div>
     </div>
@@ -366,10 +389,10 @@ select.folga-select.dom{border-color:#cbd5e1;background:#fff}
         Caso precise salvar uma cópia de segurança manual ou transferir dados entre aparelhos (arquivo ou texto):
       </p>
       <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button onclick="downloadBackup()">⬇️ Baixar Backup (.json)</button>
-        <button onclick="document.getElementById('importFile').click()">⬆️ Restaurar Arquivo</button>
+        <button id="btnDownloadBackup" onclick="downloadBackup()">⬇️ Baixar Backup (.json)</button>
+        <button id="btnImportBackup" onclick="document.getElementById('importFile').click()">⬆️ Restaurar Arquivo</button>
         <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
-        <button onclick="openTextBackupModal()">📋 Backup por Texto</button>
+        <button id="btnTextBackup" onclick="openTextBackupModal()">📋 Backup por Texto</button>
         <button onclick="copyWhatsAppSummary()">📱 Resumo p/ WhatsApp</button>
       </div>
     </div>
@@ -377,6 +400,68 @@ select.folga-select.dom{border-color:#cbd5e1;background:#fff}
 </div>
 
 <div class="toast" id="toast" role="status">✓ Folga salva</div>
+
+<!-- Modal Administrador: Perfis, Usuários e Permissões -->
+<div class="modal-backdrop" id="usersModal">
+  <div class="modal modal-wide">
+    <h2>🛡️ Gerenciar Perfis, Usuários e Permissões</h2>
+    <p>Crie usuários com <strong>Nome</strong>, <strong>Cargo</strong> e <strong>Senha</strong>, e escolha exatamente o que cada um pode fazer no sistema.</p>
+
+    <form onsubmit="saveUserFromAdmin(event)" style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:12px;">
+      <input type="hidden" id="adminEditUserId">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+        <div>
+          <label style="font-size:11px;font-weight:700;">Nome do Usuário:</label>
+          <input type="text" id="adminUserName" placeholder="Ex: Carlos Souza" required>
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:700;">Cargo:</label>
+          <input type="text" id="adminUserRole" placeholder="Ex: Encarregado" required>
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:700;">Senha (deixe vazio p/ manter ao editar):</label>
+          <input type="password" id="adminUserPass" placeholder="Ex: 1234">
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <label for="adminPresetSelect" style="font-size:12px;font-weight:700;margin:0;">Modelo de Perfil:</label>
+          <select id="adminPresetSelect" style="width:auto;margin:0;" onchange="applyRolePresetToForm(this.value)">
+            <option value="encarregado">Encarregado / Supervisor (Folgas)</option>
+            <option value="admin">Administrador (Acesso Total)</option>
+            <option value="consulta">Consulta (Somente Visualizar)</option>
+          </select>
+        </div>
+        <label class="perm-item" style="margin:0;">
+          <input type="checkbox" id="adminUserActive" checked> Usuário Ativo
+        </label>
+      </div>
+
+      <div class="perm-grid" id="adminPermCheckboxes">
+        <label class="perm-item"><input type="checkbox" data-perm="editFolga"> Lançar Folga 2 e Dom. Mês</label>
+        <label class="perm-item"><input type="checkbox" data-perm="manageEmp"> Cadastrar / Editar Funcionários</label>
+        <label class="perm-item"><input type="checkbox" data-perm="deleteEmp"> Excluir Funcionários</label>
+        <label class="perm-item"><input type="checkbox" data-perm="manageTurnos"> Renomear Turnos</label>
+        <label class="perm-item"><input type="checkbox" data-perm="manageWeek"> Repetir / Limpar Semana</label>
+        <label class="perm-item"><input type="checkbox" data-perm="manageBackup"> Exportar / Backup / Restaurar</label>
+        <label class="perm-item"><input type="checkbox" data-perm="clearLogs"> Limpar Histórico de Logs</label>
+        <label class="perm-item"><input type="checkbox" data-perm="manageUsers"> Gerenciar Perfis e Senhas</label>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+        <button type="button" onclick="resetAdminUserForm()">Limpar Campos</button>
+        <button type="submit" class="btn-primary" id="adminSaveUserBtn">Salvar Usuário</button>
+      </div>
+    </form>
+
+    <div class="users-list" id="usersListContainer"></div>
+
+    <div style="display:flex;justify-content:flex-end;margin-top:14px;">
+      <button type="button" onclick="closeModal('usersModal')">Fechar</button>
+    </div>
+  </div>
+</div>
 
 <!-- Modal Enviar Folga por E-mail -->
 <div class="modal-backdrop" id="emailModal">
@@ -398,7 +483,7 @@ select.folga-select.dom{border-color:#cbd5e1;background:#fff}
     </div>
     <div class="var-hint">
       <strong>Variáveis disponíveis:</strong> <code>{nome}</code>, <code>{turno}</code>, <code>{folga1}</code>, <code>{folga2}</code>, <code>{domMes}</code>, <code>{horario}</code>, <code>{semana}</code>, <code>{usuario}</code>.<br>
-      <em>Ajuste rápido:</em> edite o texto do Modelo 1 acima e clique em <strong>Salvar modelo</strong> para deixar sua versão gravada.
+      <em>Ajuste rápido:</em> edite o texto acima e clique em <strong>Salvar modelo</strong> para deixar sua versão gravada.
     </div>
     <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
       <button type="button" onclick="saveEmailTemplateFromModal()">💾 Salvar modelo</button>
@@ -415,14 +500,14 @@ select.folga-select.dom{border-color:#cbd5e1;background:#fff}
 <div class="modal-backdrop" id="cloudModal">
   <div class="modal">
     <h2>☁️ Sincronização em Tempo Real (Todos os Celulares e PCs)</h2>
-    <p>Cada alteração é gravada individualmente na nuvem (sem sobrescrever edições simultâneas de outros encarregados) e possui fila offline automática.</p>
+    <p>Cada alteração é gravada individualmente na nuvem e possui fila offline automática.</p>
     <ol style="padding-left:18px; margin-bottom:10px;">
-      <li>Acesse <strong>console.firebase.google.com</strong> (conta Google gratuita) e crie um projeto.</li>
-      <li>No menu lateral, clique em <strong>Criação &gt; Realtime Database &gt; Criar banco de dados</strong>.</li>
-      <li>Na aba <strong>Regras</strong> do banco, mantenha leitura/escrita liberada para não expirar após 30 dias:
+      <li>Acesse <strong>console.firebase.google.com</strong> e crie um projeto.</li>
+      <li>Crie um <strong>Realtime Database</strong>.</li>
+      <li>Na aba <strong>Regras</strong>, configure as regras desejadas:
         <pre>{"rules": {"escala5x2": {".read": true, ".write": true}}}</pre>
       </li>
-      <li>Copie a URL do banco (ex: <code>https://sua-escala-default-rtdb.firebaseio.com</code>) e cole abaixo:</li>
+      <li>Cole a URL do banco abaixo:</li>
     </ol>
     <label style="font-size:12px; font-weight:700;">URL do Firebase Realtime Database:</label>
     <input type="url" id="firebaseUrlInput" placeholder="https://seu-projeto-default-rtdb.firebaseio.com">
@@ -444,7 +529,7 @@ select.folga-select.dom{border-color:#cbd5e1;background:#fff}
     <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
       <button onclick="closeModal('textBackupModal')">Fechar</button>
       <button onclick="copyTextBackup()">📋 Copiar Código</button>
-      <button class="btn-primary" onclick="restoreTextBackup()">⬆️ Restaurar Texto</button>
+      <button class="btn-primary" id="btnRestoreText" onclick="restoreTextBackup()">⬆️ Restaurar Texto</button>
     </div>
   </div>
 </div>
@@ -534,6 +619,72 @@ select.folga-select.dom{border-color:#cbd5e1;background:#fff}
 <script>
 const DIAS = ["SEGUNDA", "TERÇA", "QUARTA", "QUINTA", "SEXTA", "SÁBADO", "DOMINGO"];
 const DIAS_CURTO = ["SEG", "TER", "QUA", "QUI", "SEX", "SÁB", "DOM"];
+
+const PERM_LABELS = {
+  editFolga: "Folgas (F2/Dom)",
+  manageEmp: "Cad./Editar Func.",
+  deleteEmp: "Excluir Func.",
+  manageTurnos: "Turnos",
+  manageWeek: "Repetir/Limpar Sem.",
+  manageBackup: "Backup/Exportar",
+  clearLogs: "Limpar Logs",
+  manageUsers: "Perfis e Acessos"
+};
+
+const ROLE_PRESETS = {
+  admin: {
+    editFolga: true,
+    manageEmp: true,
+    deleteEmp: true,
+    manageTurnos: true,
+    manageWeek: true,
+    manageBackup: true,
+    clearLogs: true,
+    manageUsers: true
+  },
+  encarregado: {
+    editFolga: true,
+    manageEmp: false,
+    deleteEmp: false,
+    manageTurnos: false,
+    manageWeek: false,
+    manageBackup: false,
+    clearLogs: false,
+    manageUsers: false
+  },
+  consulta: {
+    editFolga: false,
+    manageEmp: false,
+    deleteEmp: false,
+    manageTurnos: false,
+    manageWeek: false,
+    manageBackup: true,
+    clearLogs: false,
+    manageUsers: false
+  }
+};
+
+function simpleHash(str) {
+  let h = 2166136261;
+  const s = String(str);
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return "h_" + (h >>> 0).toString(16);
+}
+
+const DEFAULT_USERS = [
+  {
+    id: 1,
+    nome: "Administrador",
+    cargo: "Administrador",
+    passHash: simpleHash("1234"),
+    roleType: "admin",
+    active: true,
+    perms: { ...ROLE_PRESETS.admin }
+  }
+];
 
 const SIGNATURE_IMAGE_DATA_URL = (() => {
   const c = document.createElement('canvas');
@@ -638,7 +789,6 @@ let emailTemplate = JSON.parse(localStorage.getItem('escala5x2_email_tpl')) || {
 let lastEmailTo = localStorage.getItem('escala5x2_email_to') || "";
 
 const INITIAL_EMPLOYEES = [
-  // Turno 07h00 (Motoboy/Supervisor)
   {id:1, turno:"Turno 07h00 (Motoboy/Supervisor)", nome:"ARTEMIS MARTINS DE PAIVA", entrada:"07h00", descanso:"11h às 12h", saida:"16h24", folga1:"DOMINGO"},
   {id:2, turno:"Turno 07h00 (Motoboy/Supervisor)", nome:"ARNALDO MARTINS DE PAIVA", entrada:"07h00", descanso:"11h às 12h", saida:"16h24", folga1:"DOMINGO"},
   {id:3, turno:"Turno 07h00 (Motoboy/Supervisor)", nome:"CARLOS EDUARDO FRANCO TAMIOZZO", entrada:"07h00", descanso:"11h às 12h", saida:"16h24", folga1:"DOMINGO"},
@@ -652,7 +802,6 @@ const INITIAL_EMPLOYEES = [
   {id:11, turno:"Turno 07h00 (Motoboy/Supervisor)", nome:"RODRIGO FRANCISCO DE PAULA SILVA", entrada:"07h00", descanso:"11h às 12h", saida:"16h24", folga1:"DOMINGO"},
   {id:12, turno:"Turno 07h00 (Motoboy/Supervisor)", nome:"RÔMULO OLIVEIRA CALAZANS", entrada:"07h00", descanso:"11h às 12h", saida:"16h24", folga1:"DOMINGO"},
   {id:13, turno:"Turno 07h00 (Motoboy/Supervisor)", nome:"VICTOR HUGO ANDRADE AMORIM SILVA", entrada:"07h00", descanso:"11h às 12h", saida:"16h24", folga1:"DOMINGO"},
-  // Turno 08h00
   {id:14, turno:"Turno 08h00", nome:"EMMANUEL DOMINGOS LOPES VIANA", entrada:"08h00", descanso:"12h às 13h", saida:"17h24", folga1:"DOMINGO"},
   {id:15, turno:"Turno 08h00", nome:"FRANCISCO ANTONIO DA COSTA", entrada:"08h00", descanso:"12h às 13h", saida:"17h24", folga1:"DOMINGO"},
   {id:16, turno:"Turno 08h00", nome:"GILSON SILVA DOS SANTOS", entrada:"08h00", descanso:"12h às 13h", saida:"17h24", folga1:"DOMINGO"},
@@ -668,18 +817,15 @@ const INITIAL_EMPLOYEES = [
   {id:26, turno:"Turno 08h00", nome:"RICARDO GUIMARAES DE LIMA", entrada:"07h00", descanso:"11h às 12h", saida:"16h24", folga1:"DOMINGO"},
   {id:27, turno:"Turno 08h00", nome:"THIAGO MENDES SALLES", entrada:"07h00", descanso:"11h às 12h", saida:"16h24", folga1:"DOMINGO"},
   {id:28, turno:"Turno 08h00", nome:"RAFAEL SANT'ANNA DA SILVA", entrada:"08h00", descanso:"12h às 13h", saida:"17h24", folga1:"DOMINGO"},
-  // Escritório (08h00)
   {id:29, turno:"Escritório (08h00)", nome:"ELIZABETH FONSECA RODRIGUES ANDRADE CAMPOS", entrada:"08h00", descanso:"12h às 13h", saida:"17h24", folga1:"DOMINGO"},
   {id:30, turno:"Escritório (08h00)", nome:"ELLUARDO MIZON FIRMINO DE FARIAS", entrada:"08h00", descanso:"12h às 13h", saida:"17h24", folga1:"DOMINGO"},
   {id:31, turno:"Escritório (08h00)", nome:"KAIO LOUREIRO DOS SANTOS", entrada:"08h00", descanso:"12h às 13h", saida:"17h24", folga1:"DOMINGO"},
   {id:32, turno:"Escritório (08h00)", nome:"MARCOS VINICIUS DO CARMO TORRES", entrada:"08h00", descanso:"12h às 13h", saida:"17h24", folga1:"DOMINGO"},
   {id:33, turno:"Escritório (08h00)", nome:"ISAQUE RAPISO MACEDO", entrada:"08h00", descanso:"12h às 13h", saida:"17h24", folga1:"DOMINGO"},
-  // Turno 15h00
   {id:34, turno:"Turno 15h00", nome:"CARLOS ALBERTO DA HORA JUNIOR", entrada:"15h00", descanso:"19h às 20h", saida:"00h24", folga1:"SÁBADO"},
   {id:35, turno:"Turno 15h00", nome:"CLEBER SUHET RIBEIRO", entrada:"15h00", descanso:"19h às 20h", saida:"00h24", folga1:"SÁBADO"},
   {id:36, turno:"Turno 15h00", nome:"GLAUCIO ANDRADE ALVES DOS SANTOS JUNIOR", entrada:"15h00", descanso:"19h às 20h", saida:"00h24", folga1:"SÁBADO"},
   {id:37, turno:"Turno 15h00", nome:"FELIPE DA SILVA FEITOSA", entrada:"15h00", descanso:"19h às 20h", saida:"00h24", folga1:"SÁBADO"},
-  // Turno 20h00
   {id:38, turno:"Turno 20h00", nome:"CARLOS FABIANO COUTINHO MONTEIRO", entrada:"20h00", descanso:"00h às 01h", saida:"05h24", folga1:"SÁBADO"},
   {id:39, turno:"Turno 20h00", nome:"FABRICIO COSTA PINTO", entrada:"20h00", descanso:"00h às 01h", saida:"05h24", folga1:"SÁBADO"},
   {id:40, turno:"Turno 20h00", nome:"HILTON SOARES ELEUTERIO", entrada:"20h00", descanso:"00h às 01h", saida:"05h24", folga1:"SÁBADO"},
@@ -696,7 +842,6 @@ const INITIAL_EMPLOYEES = [
   {id:51, turno:"Turno 20h00", nome:"YAN PACHECO DA COSTA JOAQUIM", entrada:"20h00", descanso:"00h às 01h", saida:"05h24", folga1:"SÁBADO"},
   {id:52, turno:"Turno 20h00", nome:"ELISMAR DE ARAUJO SILVA JUNIOR", entrada:"20h00", descanso:"00h às 01h", saida:"05h24", folga1:"SÁBADO"},
   {id:53, turno:"Turno 20h00", nome:"RAFAEL SILVA DO COUTO", entrada:"20h00", descanso:"00h às 01h", saida:"05h24", folga1:"SÁBADO"},
-  // Turno 00h00
   {id:54, turno:"Turno 00h00", nome:"EDUARDO DA SILVA LUIZ", entrada:"00h00", descanso:"04h às 05h", saida:"09h24", folga1:"DOMINGO"},
   {id:55, turno:"Turno 00h00", nome:"EMERSON ANTUNES OLIVEIRA", entrada:"00h00", descanso:"04h às 05h", saida:"09h24", folga1:"DOMINGO"},
   {id:56, turno:"Turno 00h00", nome:"JOAO PEREIRA DE SOUSA", entrada:"00h00", descanso:"04h às 05h", saida:"09h24", folga1:"DOMINGO"},
@@ -716,7 +861,6 @@ const INITIAL_EMPLOYEES = [
   {id:70, turno:"Turno 00h00", nome:"AILTON ARAUJO CONCEIÇÃO", entrada:"00h00", descanso:"04h às 05h", saida:"09h24", folga1:"DOMINGO"},
   {id:71, turno:"Turno 00h00", nome:"MARLLON SIMPLICIO", entrada:"00h00", descanso:"04h às 05h", saida:"09h24", folga1:"DOMINGO"},
   {id:72, turno:"Turno 00h00", nome:"MAYCONN DA SILVA COUTO", entrada:"00h00", descanso:"04h às 05h", saida:"09h24", folga1:"DOMINGO"},
-  // Promotores
   {id:73, turno:"Promotores", nome:"CLEYSON PARDINI", entrada:"07h00", descanso:"11h às 12h", saida:"16h24", folga1:"DOMINGO"},
   {id:74, turno:"Promotores", nome:"ISAC RIBEIRO DE LIMA", entrada:"06h30", descanso:"10h30 às 11h30", saida:"15h54", folga1:"DOMINGO"},
   {id:75, turno:"Promotores", nome:"IZAAC AMBROSIO DA SILVA NETO", entrada:"07h00", descanso:"11h às 12h", saida:"16h24", folga1:"DOMINGO"},
@@ -729,10 +873,17 @@ const INITIAL_EMPLOYEES = [
   {id:82, turno:"Promotores", nome:"RUAN SANTANA MENEZES", entrada:"06h00", descanso:"10h às 11h", saida:"15h24", folga1:"DOMINGO"}
 ];
 
+function loadUsersInitial() {
+  const saved = JSON.parse(localStorage.getItem('escala5x2_users') || 'null');
+  if (Array.isArray(saved) && saved.length > 0) return saved;
+  return JSON.parse(JSON.stringify(DEFAULT_USERS));
+}
+
 let state = {
   employees: JSON.parse(localStorage.getItem('escala5x2_emps')) || INITIAL_EMPLOYEES,
   schedules: JSON.parse(localStorage.getItem('escala5x2_sched')) || {},
-  logs: JSON.parse(localStorage.getItem('escala5x2_logs')) || []
+  logs: JSON.parse(localStorage.getItem('escala5x2_logs')) || [],
+  users: loadUsersInitial()
 };
 
 let syncQueue = JSON.parse(localStorage.getItem('escala5x2_sync_queue')) || [];
@@ -744,6 +895,304 @@ const FIREBASE_PADRAO = "https://escala5x2-7aa73-default-rtdb.firebaseio.com";
 let firebaseUrl = localStorage.getItem('escala5x2_fb_url') || FIREBASE_PADRAO;
 let pollTimer = null;
 
+let sessionUser = JSON.parse(sessionStorage.getItem('escala5x2_session') || 'null');
+
+function getActiveUserRecord() {
+  if (!sessionUser || !sessionUser.id) return null;
+  return state.users.find(u => Number(u.id) === Number(sessionUser.id) && u.active !== false) || null;
+}
+
+function getUserName() {
+  const u = getActiveUserRecord();
+  if (!u) return "";
+  return `${u.nome} (${u.cargo})`;
+}
+
+function hasPerm(permKey) {
+  const u = getActiveUserRecord();
+  if (!u) return false;
+  if (u.roleType === 'admin' || (u.perms && u.perms.manageUsers)) return true;
+  return Boolean(u.perms && u.perms[permKey]);
+}
+
+function requirePerm(permKey, msg = "Seu perfil não tem permissão para esta ação.") {
+  if (!getActiveUserRecord()) {
+    openLoginScreen();
+    return false;
+  }
+  if (!hasPerm(permKey)) {
+    alert(msg);
+    return false;
+  }
+  return true;
+}
+
+function applyPermissionsToUI() {
+  const u = getActiveUserRecord();
+  const canEditFolga = hasPerm('editFolga');
+  const canManageEmp = hasPerm('manageEmp');
+  const canManageTurnos = hasPerm('manageTurnos');
+  const canManageWeek = hasPerm('manageWeek');
+  const canManageBackup = hasPerm('manageBackup');
+  const canClearLogs = hasPerm('clearLogs');
+  const canManageUsers = hasPerm('manageUsers');
+
+  const repeatBtn = document.getElementById('btnRepeatWeek');
+  const clearBtn = document.getElementById('btnClearWeek');
+  const addEmpBtn = document.getElementById('btnAddEmp');
+  const turnosBtn = document.getElementById('btnTurnos');
+  const usersBtn = document.getElementById('btnUsersAdmin');
+  const csvBtn = document.getElementById('btnExportCsv');
+  const clearLogsBtn = document.getElementById('btnClearLogs');
+  const dlBackupBtn = document.getElementById('btnDownloadBackup');
+  const impBackupBtn = document.getElementById('btnImportBackup');
+  const txtBackupBtn = document.getElementById('btnTextBackup');
+  const restoreTxtBtn = document.getElementById('btnRestoreText');
+
+  if (repeatBtn) repeatBtn.disabled = !canManageWeek;
+  if (clearBtn) clearBtn.disabled = !canManageWeek;
+  if (addEmpBtn) addEmpBtn.disabled = !canManageEmp;
+  if (turnosBtn) turnosBtn.disabled = !canManageTurnos;
+  if (usersBtn) usersBtn.style.display = canManageUsers ? 'inline-block' : 'none';
+  if (csvBtn) csvBtn.disabled = !canManageBackup;
+  if (clearLogsBtn) clearLogsBtn.disabled = !canClearLogs;
+  if (dlBackupBtn) dlBackupBtn.disabled = !canManageBackup;
+  if (impBackupBtn) impBackupBtn.disabled = !canManageBackup;
+  if (txtBackupBtn) txtBackupBtn.disabled = !canManageBackup;
+  if (restoreTxtBtn) restoreTxtBtn.disabled = !canManageBackup;
+
+  document.querySelectorAll('select.folga-select').forEach(sel => {
+    sel.disabled = !canEditFolga;
+  });
+
+  if (u) {
+    document.getElementById('loggedUserDisplay').textContent = `${u.nome} • ${u.cargo}`;
+    document.getElementById('loginOverlay').classList.add('hidden');
+  } else {
+    document.getElementById('loggedUserDisplay').textContent = "—";
+    openLoginScreen();
+  }
+}
+
+function openLoginScreen() {
+  document.getElementById('loginOverlay').classList.remove('hidden');
+  document.getElementById('loginError').style.display = 'none';
+  setTimeout(() => document.getElementById('loginNameInput').focus(), 50);
+}
+
+function normText(t) {
+  return String(t || '').trim().replace(/\s+/g, ' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+function handleLogin(e) {
+  e.preventDefault();
+  const nomeInput = document.getElementById('loginNameInput').value.trim().replace(/\s+/g, ' ');
+  const cargoInput = document.getElementById('loginRoleInput').value.trim().replace(/\s+/g, ' ');
+  const passInput = document.getElementById('loginPassInput').value;
+  const errEl = document.getElementById('loginError');
+
+  const found = state.users.find(u =>
+    u.active !== false &&
+    normText(u.nome) === normText(nomeInput) &&
+    normText(u.cargo) === normText(cargoInput) &&
+    u.passHash === simpleHash(passInput)
+  );
+
+  if (!found) {
+    errEl.style.display = 'block';
+    return;
+  }
+
+  errEl.style.display = 'none';
+  document.getElementById('loginPassInput').value = "";
+  sessionUser = { id: found.id, nome: found.nome, cargo: found.cargo };
+  sessionStorage.setItem('escala5x2_session', JSON.stringify(sessionUser));
+  applyPermissionsToUI();
+  renderTable();
+  showToast(`✓ Bem-vindo, ${found.nome}`);
+}
+
+function logoutUser() {
+  if (!sessionUser) {
+    openLoginScreen();
+    return;
+  }
+  if (!confirm(`Deseja sair da sessão de "${sessionUser.nome}"?`)) return;
+  sessionUser = null;
+  sessionStorage.removeItem('escala5x2_session');
+  applyPermissionsToUI();
+}
+
+// Modal de Perfis e Usuários (Administrador)
+function openUsersModal() {
+  if (!requirePerm('manageUsers', "Apenas o Administrador pode gerenciar perfis e usuários.")) return;
+  resetAdminUserForm();
+  renderUsersAdminList();
+  openModal('usersModal');
+}
+
+function resetAdminUserForm() {
+  document.getElementById('adminEditUserId').value = "";
+  document.getElementById('adminUserName').value = "";
+  document.getElementById('adminUserRole').value = "Encarregado";
+  document.getElementById('adminUserPass').value = "";
+  document.getElementById('adminUserActive').checked = true;
+  document.getElementById('adminSaveUserBtn').textContent = "Criar Usuário";
+  applyRolePresetToForm("encarregado");
+}
+
+function applyRolePresetToForm(presetKey) {
+  const preset = ROLE_PRESETS[presetKey] || ROLE_PRESETS.encarregado;
+  document.getElementById('adminPresetSelect').value = presetKey;
+  document.querySelectorAll('#adminPermCheckboxes input[type="checkbox"]').forEach(cb => {
+    const k = cb.getAttribute('data-perm');
+    cb.checked = Boolean(preset[k]);
+  });
+}
+
+function getCheckedPermsFromForm() {
+  const perms = {};
+  document.querySelectorAll('#adminPermCheckboxes input[type="checkbox"]').forEach(cb => {
+    perms[cb.getAttribute('data-perm')] = cb.checked;
+  });
+  return perms;
+}
+
+function saveUserFromAdmin(e) {
+  e.preventDefault();
+  if (!requirePerm('manageUsers')) return;
+
+  const editId = document.getElementById('adminEditUserId').value;
+  const nome = document.getElementById('adminUserName').value.trim().replace(/\s+/g, ' ');
+  const cargo = document.getElementById('adminUserRole').value.trim().replace(/\s+/g, ' ');
+  const passRaw = document.getElementById('adminUserPass').value;
+  const roleType = document.getElementById('adminPresetSelect').value;
+  const active = document.getElementById('adminUserActive').checked;
+  const perms = getCheckedPermsFromForm();
+
+  if (!nome || !cargo) {
+    alert("Preencha o Nome e o Cargo.");
+    return;
+  }
+
+  if (editId) {
+    const u = state.users.find(item => String(item.id) === String(editId));
+    if (!u) return;
+    u.nome = nome;
+    u.cargo = cargo;
+    u.roleType = roleType;
+    u.active = active;
+    u.perms = perms;
+    if (passRaw) {
+      u.passHash = simpleHash(passRaw);
+    }
+    if (sessionUser && Number(sessionUser.id) === Number(u.id)) {
+      sessionUser.nome = u.nome;
+      sessionUser.cargo = u.cargo;
+      sessionStorage.setItem('escala5x2_session', JSON.stringify(sessionUser));
+    }
+    addLog(`${getUserName()} atualizou o perfil/acesso de ${nome} (${cargo})`);
+    showToast("✓ Usuário atualizado");
+  } else {
+    if (!passRaw || passRaw.length < 3) {
+      alert("Defina uma senha com pelo menos 3 caracteres para o novo usuário.");
+      return;
+    }
+    const duplicate = state.users.some(item =>
+      normText(item.nome) === normText(nome) && normText(item.cargo) === normText(cargo)
+    );
+    if (duplicate) {
+      alert("Já existe um usuário cadastrado com esse mesmo Nome e Cargo.");
+      return;
+    }
+    const newId = Math.max(0, ...state.users.map(item => Number(item.id) || 0)) + 1;
+    state.users.push({
+      id: newId,
+      nome,
+      cargo,
+      passHash: simpleHash(passRaw),
+      roleType,
+      active,
+      perms
+    });
+    addLog(`${getUserName()} criou o usuário ${nome} (${cargo})`);
+    showToast("✓ Usuário criado");
+  }
+
+  saveLocalState();
+  enqueueSync('PUT', '/escala5x2/users.json', state.users);
+  applyPermissionsToUI();
+  renderUsersAdminList();
+  resetAdminUserForm();
+}
+
+function editUserFromAdmin(userId) {
+  if (!requirePerm('manageUsers')) return;
+  const u = state.users.find(item => Number(item.id) === Number(userId));
+  if (!u) return;
+  document.getElementById('adminEditUserId').value = u.id;
+  document.getElementById('adminUserName').value = u.nome;
+  document.getElementById('adminUserRole').value = u.cargo;
+  document.getElementById('adminUserPass').value = "";
+  document.getElementById('adminPresetSelect').value = u.roleType || 'encarregado';
+  document.getElementById('adminUserActive').checked = u.active !== false;
+  document.getElementById('adminSaveUserBtn').textContent = "Salvar Alterações";
+
+  document.querySelectorAll('#adminPermCheckboxes input[type="checkbox"]').forEach(cb => {
+    const k = cb.getAttribute('data-perm');
+    cb.checked = Boolean(u.perms && u.perms[k]);
+  });
+}
+
+function deleteUserFromAdmin(userId) {
+  if (!requirePerm('manageUsers')) return;
+  const u = state.users.find(item => Number(item.id) === Number(userId));
+  if (!u) return;
+  const activeAdmins = state.users.filter(item => item.active !== false && (item.roleType === 'admin' || (item.perms && item.perms.manageUsers)));
+  if ((u.roleType === 'admin' || (u.perms && u.perms.manageUsers)) && activeAdmins.length <= 1) {
+    alert("É necessário manter pelo menos um Administrador ativo.");
+    return;
+  }
+  if (!confirm(`Remover o usuário "${u.nome}" (${u.cargo})?`)) return;
+  state.users = state.users.filter(item => Number(item.id) !== Number(userId));
+  addLog(`${getUserName()} removeu o usuário ${u.nome} (${u.cargo})`);
+  saveLocalState();
+  enqueueSync('PUT', '/escala5x2/users.json', state.users);
+  renderUsersAdminList();
+  resetAdminUserForm();
+}
+
+function renderUsersAdminList() {
+  const container = document.getElementById('usersListContainer');
+  if (!container) return;
+  container.innerHTML = state.users.map(u => {
+    const activePermKeys = Object.keys(PERM_LABELS).filter(k => u.roleType === 'admin' || (u.perms && u.perms[k]));
+    const badgesHtml = activePermKeys.length
+      ? activePermKeys.map(k => `<span class="perm-chip">${escapeHtml(PERM_LABELS[k])}</span>`).join('')
+      : `<span class="perm-chip" style="background:#f1f5f9;color:#64748b;">Somente leitura</span>`;
+    const roleClass = u.roleType === 'admin' ? 'admin' : (u.roleType === 'consulta' ? 'consulta' : '');
+    const roleLabel = u.roleType === 'admin' ? 'Administrador' : (u.roleType === 'consulta' ? 'Consulta' : 'Personalizado');
+
+    return `
+      <div class="user-card ${u.active === false ? 'inactive' : ''}">
+        <div>
+          <div>
+            <strong>${escapeHtml(u.nome)}</strong> — <span class="sub" style="display:inline">${escapeHtml(u.cargo)}</span>
+            <span class="role-tag ${roleClass}">${roleLabel}</span>
+            ${u.active === false ? '<span class="role-tag consulta">Inativo</span>' : ''}
+          </div>
+          <div class="perm-badges">${badgesHtml}</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" onclick="editUserFromAdmin(${u.id})">✏️ Editar</button>
+          <button type="button" class="btn-del" onclick="deleteUserFromAdmin(${u.id})" title="Excluir usuário">✕</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// Semana começando na Segunda-feira
 function getWeekStart(offsetWeeks = 0) {
   const now = new Date();
   const day = now.getDay(); // 0 = Dom, 1 = Seg, ..., 6 = Sáb
@@ -806,7 +1255,7 @@ function getTurnosList() {
 function populateTurnoSelect(selectEl, selectedTurno = "") {
   if (!selectEl) return;
   const turnos = getTurnosList();
-  selectEl.innerHTML = turnos.map(t => `<option value="${t.replace(/"/g, '&quot;')}" ${t === selectedTurno ? 'selected' : ''}>${t}</option>`).join('');
+  selectEl.innerHTML = turnos.map(t => `<option value="${escapeHtml(t)}" ${t === selectedTurno ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('');
 }
 
 function renderEmpTurnoSelect(selectedTurno = "") {
@@ -822,7 +1271,7 @@ function renderTabs() {
   container.innerHTML = turnos.map(t => {
     const count = t === "TODOS" ? state.employees.length : state.employees.filter(e => e.turno === t).length;
     const safeTab = t.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-    return `<button class="tab ${activeTab === t ? 'active' : ''}" onclick="setTab('${safeTab}')">${t} (${count})</button>`;
+    return `<button class="tab ${activeTab === t ? 'active' : ''}" onclick="setTab('${safeTab}')">${escapeHtml(t)} (${count})</button>`;
   }).join('');
   renderEmpTurnoSelect();
 }
@@ -835,15 +1284,16 @@ function setTab(t) {
 }
 
 function openTurnosModal() {
+  if (!requirePerm('manageTurnos', "Seu perfil não tem permissão para renomear turnos.")) return;
   const turnos = getTurnosList();
   const listEl = document.getElementById('turnoEditList');
   listEl.innerHTML = turnos.map((t, idx) => {
     const count = state.employees.filter(e => e.turno === t).length;
-    const escaped = t.replace(/"/g, '&quot;');
+    const escaped = escapeHtml(t);
     return `
       <div class="turno-edit-row">
         <div>
-          <label for="turnoInput_${idx}" style="font-size:11px;font-weight:700;color:#334155;">Turno atual: ${t}</label>
+          <label for="turnoInput_${idx}" style="font-size:11px;font-weight:700;color:#334155;">Turno atual: ${escaped}</label>
           <input type="text" id="turnoInput_${idx}" data-old-turno="${escaped}" value="${escaped}">
           <small>${count} funcionário(s) neste turno</small>
         </div>
@@ -854,7 +1304,7 @@ function openTurnosModal() {
 }
 
 function saveTurnosNames() {
-  if (!ensureLoggedIn()) return;
+  if (!requirePerm('manageTurnos')) return;
   const inputs = [...document.querySelectorAll('#turnoEditList input[data-old-turno]')];
   let changes = 0;
   const renameMap = new Map();
@@ -901,7 +1351,7 @@ function saveTurnosNames() {
 }
 
 function semAcento(t) {
-  return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+  return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
 }
 
 function getSundayConflict(emp, rec) {
@@ -1022,6 +1472,10 @@ function renderTable() {
   const wkData = state.schedules[wk] || {};
   const tbody = document.getElementById('tableBody');
 
+  const canEditFolga = hasPerm('editFolga');
+  const canManageEmp = hasPerm('manageEmp');
+  const canDeleteEmp = hasPerm('deleteEmp');
+
   tbody.innerHTML = list.map((emp, index) => {
     const rec = wkData[emp.id] || {};
     const f1 = emp.folga1;
@@ -1050,20 +1504,20 @@ function renderTable() {
       <tr class="${conflictMsg ? 'row-conflict' : ''}">
         <td class="col-num">${index + 1}</td>
         <td class="col-name">
-          <div class="nm">${emp.nome}</div>
-          <div class="sub">${emp.turno}</div>
-          ${conflictMsg ? `<span class="conflict-badge" title="${conflictMsg}">⚠️ Conflito no DOM</span>` : ''}
+          <div class="nm">${escapeHtml(emp.nome)}</div>
+          <div class="sub">${escapeHtml(emp.turno)}</div>
+          ${conflictMsg ? `<span class="conflict-badge" title="${escapeHtml(conflictMsg)}">⚠️ Conflito no DOM</span>` : ''}
         </td>
-        <td class="col-hora">${emp.entrada} às ${emp.saida}<br><span>Int: ${emp.descanso}</span></td>
-        <td class="col-f1" data-label="Folga 1 (fixa)">${f1}</td>
+        <td class="col-hora">${escapeHtml(emp.entrada)} às ${escapeHtml(emp.saida)}<br><span>Int: ${escapeHtml(emp.descanso)}</span></td>
+        <td class="col-f1" data-label="Folga 1 (fixa)">${escapeHtml(f1)}</td>
         <td class="col-f2" data-label="Folga 2 (semana)">
-          <select class="folga-select ${f2 ? 'has-val' : ''}" aria-label="Folga 2 de ${emp.nome}" onchange="updateFolga(${emp.id}, 'folga2', this.value)">
+          <select class="folga-select ${f2 ? 'has-val' : ''}" ${canEditFolga ? '' : 'disabled'} aria-label="Folga 2 de ${escapeHtml(emp.nome)}" onchange="updateFolga(${emp.id}, 'folga2', this.value)">
             ${optionsF2}
           </select>
         </td>
         <td class="col-dom ${isNoturno ? '' : 'none'}" data-label="Domingo do mês">
           ${isNoturno ? `
-            <select class="folga-select dom" onchange="updateFolga(${emp.id}, 'domMes', this.value)">
+            <select class="folga-select dom" ${canEditFolga ? '' : 'disabled'} onchange="updateFolga(${emp.id}, 'domMes', this.value)">
               <option value="">Não</option>
               ${['1º','2º','3º','4º','5º'].map(n => `<option value="${n}" ${domMes===n?'selected':''}>${n} Dom</option>`).join('')}
             </select>
@@ -1072,9 +1526,9 @@ function renderTable() {
         ${dayCells}
         <td class="col-del no-print">
           <div class="row-actions">
-            <button class="btn-icon" onclick="openEmailModal(${emp.id})" title="Enviar folga por e-mail" aria-label="Enviar folga de ${emp.nome} por e-mail">✉️</button>
-            <button class="btn-icon" onclick="openEditEmployee(${emp.id})" title="Editar funcionário" aria-label="Editar ${emp.nome}">✏️</button>
-            <button class="btn-del" onclick="removeEmployee(${emp.id})" title="Remover funcionário" aria-label="Remover ${emp.nome}">✕</button>
+            <button class="btn-icon" onclick="openEmailModal(${emp.id})" title="Enviar folga por e-mail" aria-label="Enviar folga de ${escapeHtml(emp.nome)} por e-mail">✉️</button>
+            <button class="btn-icon" ${canManageEmp ? '' : 'disabled'} onclick="openEditEmployee(${emp.id})" title="Editar funcionário" aria-label="Editar ${escapeHtml(emp.nome)}">✏️</button>
+            <button class="btn-del" ${canDeleteEmp ? '' : 'disabled'} onclick="removeEmployee(${emp.id})" title="Remover funcionário" aria-label="Remover ${escapeHtml(emp.nome)}">✕</button>
           </div>
         </td>
       </tr>
@@ -1177,71 +1631,8 @@ function launchMailClient() {
   window.location.href = `mailto:${encodeURIComponent(to)}?subject=${subj}&body=${body}`;
 }
 
-let currentUser = localStorage.getItem('escala5x2_user') || "";
-
-function getUserName() {
-  return currentUser.trim();
-}
-
-function ensureLoggedIn() {
-  if (!getUserName()) {
-    openLoginScreen();
-    return false;
-  }
-  return true;
-}
-
-function openLoginScreen() {
-  document.getElementById('loginOverlay').classList.remove('hidden');
-  setTimeout(() => document.getElementById('loginNameInput').focus(), 50);
-}
-
-function handleLogin(e) {
-  e.preventDefault();
-  const rawName = document.getElementById('loginNameInput').value.trim().replace(/\s+/g, ' ');
-  const role = document.getElementById('loginRoleSelect').value;
-  const errEl = document.getElementById('loginError');
-
-  if (rawName.length < 3) {
-    errEl.style.display = 'block';
-    return;
-  }
-  errEl.style.display = 'none';
-
-  const formattedName = rawName.split(' ').map(p => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase()).join(' ');
-  currentUser = `${formattedName} (${role})`;
-  localStorage.setItem('escala5x2_user', currentUser);
-  localStorage.setItem('escala5x2_user_raw', formattedName);
-  localStorage.setItem('escala5x2_user_role', role);
-
-  applyLoggedUserUI();
-  document.getElementById('loginOverlay').classList.add('hidden');
-}
-
-function logoutUser() {
-  if (!confirm(`Deseja sair de "${currentUser}" para trocar de usuário?`)) return;
-  currentUser = "";
-  localStorage.removeItem('escala5x2_user');
-  document.getElementById('loggedUserDisplay').textContent = "—";
-  document.getElementById('loginNameInput').value = localStorage.getItem('escala5x2_user_raw') || "";
-  openLoginScreen();
-}
-
-function applyLoggedUserUI() {
-  if (currentUser) {
-    document.getElementById('loggedUserDisplay').textContent = currentUser;
-    document.getElementById('loginOverlay').classList.add('hidden');
-  } else {
-    const savedRaw = localStorage.getItem('escala5x2_user_raw') || "";
-    const savedRole = localStorage.getItem('escala5x2_user_role') || "Escritório";
-    document.getElementById('loginNameInput').value = savedRaw;
-    document.getElementById('loginRoleSelect').value = savedRole;
-    openLoginScreen();
-  }
-}
-
 function updateFolga(empId, field, value) {
-  if (!ensureLoggedIn()) { renderTable(); return; }
+  if (!requirePerm('editFolga', "Seu perfil não tem permissão para alterar folgas.")) { renderTable(); return; }
   const wk = getWeekKey();
   if (!state.schedules[wk]) state.schedules[wk] = {};
   if (!state.schedules[wk][empId]) state.schedules[wk][empId] = {};
@@ -1268,7 +1659,7 @@ function showToast(msg = "✓ Folga salva") {
 }
 
 function copyPreviousWeek() {
-  if (!ensureLoggedIn()) return;
+  if (!requirePerm('manageWeek', "Seu perfil não tem permissão para repetir semanas.")) return;
   const prevWk = formatDateISO(getWeekStart(currentWeekOffset - 1));
   const currWk = getWeekKey();
   if (!state.schedules[prevWk]) {
@@ -1285,7 +1676,7 @@ function copyPreviousWeek() {
 }
 
 function clearCurrentWeek() {
-  if (!ensureLoggedIn()) return;
+  if (!requirePerm('manageWeek', "Seu perfil não tem permissão para limpar a semana.")) return;
   const currWk = getWeekKey();
   const label = document.getElementById('weekLabel').textContent;
   if (!confirm(`Limpar todas as folgas lançadas na ${label}? Esta ação apaga os lançamentos da semana.`)) return;
@@ -1315,14 +1706,14 @@ function renderLogs() {
   }
   el.innerHTML = state.logs.map(l => `
     <div class="log-item">
-      <div class="log-time">${l.time}</div>
-      <div>${l.text}</div>
+      <div class="log-time">${escapeHtml(l.time)}</div>
+      <div>${escapeHtml(l.text)}</div>
     </div>
   `).join('');
 }
 
 function clearLogs() {
-  if (!ensureLoggedIn()) return;
+  if (!requirePerm('clearLogs', "Seu perfil não tem permissão para limpar o histórico.")) return;
   if (!confirm("Limpar o histórico de auditoria?")) return;
   state.logs = [];
   saveLocalState();
@@ -1334,6 +1725,7 @@ function saveLocalState() {
   localStorage.setItem('escala5x2_emps', JSON.stringify(state.employees));
   localStorage.setItem('escala5x2_sched', JSON.stringify(state.schedules));
   localStorage.setItem('escala5x2_logs', JSON.stringify(state.logs));
+  localStorage.setItem('escala5x2_users', JSON.stringify(state.users));
 }
 
 function saveQueue() {
@@ -1412,16 +1804,21 @@ async function syncFromCloud() {
       const cloudEmps = Array.isArray(cloudData.employees) ? cloudData.employees.filter(Boolean) : Object.values(cloudData.employees);
       const cloudSched = cloudData.schedules || {};
       const cloudLogs = normalizeLogsFromCloud(cloudData.logs);
+      const cloudUsers = Array.isArray(cloudData.users) && cloudData.users.length > 0
+        ? cloudData.users.filter(Boolean)
+        : (cloudData.users && typeof cloudData.users === 'object' ? Object.values(cloudData.users).filter(Boolean) : state.users);
 
-      const novo = JSON.stringify([cloudEmps, cloudSched, cloudLogs]);
-      if (novo === JSON.stringify([state.employees, state.schedules, state.logs])) {
+      const novo = JSON.stringify([cloudEmps, cloudSched, cloudLogs, cloudUsers]);
+      if (novo === JSON.stringify([state.employees, state.schedules, state.logs, state.users])) {
         setSyncStatus(true, "Online • Tempo Real Ativo");
         return;
       }
       state.employees = cloudEmps;
       state.schedules = cloudSched;
       state.logs = cloudLogs;
+      state.users = cloudUsers;
       saveLocalState();
+      applyPermissionsToUI();
       renderTabs();
       renderTable();
       renderLogs();
@@ -1432,7 +1829,8 @@ async function syncFromCloud() {
         body: JSON.stringify({
           employees: state.employees,
           schedules: state.schedules,
-          logs: state.logs
+          logs: state.logs,
+          users: state.users
         })
       });
     }
@@ -1484,7 +1882,7 @@ window.addEventListener('offline', () => {
 
 // Funcionários
 function addEmployee() {
-  if (!ensureLoggedIn()) return;
+  if (!requirePerm('manageEmp', "Seu perfil não tem permissão para cadastrar funcionários.")) return;
   const nome = document.getElementById('newEmpName').value.trim().toUpperCase();
   if (!nome) return alert("Digite o nome do funcionário.");
   const newId = Math.max(0, ...state.employees.map(e => Number(e.id) || 0)) + 1;
@@ -1507,7 +1905,7 @@ function addEmployee() {
 }
 
 function openEditEmployee(id) {
-  if (!ensureLoggedIn()) return;
+  if (!requirePerm('manageEmp', "Seu perfil não tem permissão para editar funcionários.")) return;
   const emp = state.employees.find(e => e.id === id);
   if (!emp) return;
   document.getElementById('editEmpId').value = emp.id;
@@ -1521,7 +1919,7 @@ function openEditEmployee(id) {
 }
 
 function saveEditedEmployee() {
-  if (!ensureLoggedIn()) return;
+  if (!requirePerm('manageEmp')) return;
   const id = Number(document.getElementById('editEmpId').value);
   const emp = state.employees.find(e => e.id === id);
   if (!emp) return;
@@ -1543,7 +1941,6 @@ function saveEditedEmployee() {
   emp.saida = saida;
   emp.folga1 = folga1;
 
-  // Se a nova Folga 1 coincidir com a Folga 2 da semana atual, limpa a Folga 2 duplicada
   const wk = getWeekKey();
   if (prevFolga1 !== folga1 && state.schedules[wk] && state.schedules[wk][id] && state.schedules[wk][id].folga2 === folga1) {
     state.schedules[wk][id].folga2 = "";
@@ -1560,7 +1957,7 @@ function saveEditedEmployee() {
 }
 
 function removeEmployee(id) {
-  if (!ensureLoggedIn()) return;
+  if (!requirePerm('deleteEmp', "Seu perfil não tem permissão para excluir funcionários.")) return;
   const emp = state.employees.find(e => e.id === id);
   if (!emp) return;
   if (!confirm(`Remover ${emp.nome} da escala?`)) return;
@@ -1580,6 +1977,7 @@ function removeEmployee(id) {
 
 // Exportações & Backup
 function exportCSV() {
+  if (!requirePerm('manageBackup', "Seu perfil não tem permissão para exportar dados.")) return;
   const list = getFilteredEmployees();
   const wk = getWeekKey();
   const wkData = state.schedules[wk] || {};
@@ -1624,6 +2022,7 @@ function copyWhatsAppSummary() {
 }
 
 function downloadBackup() {
+  if (!requirePerm('manageBackup', "Seu perfil não tem permissão para baixar backup.")) return;
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -1632,6 +2031,7 @@ function downloadBackup() {
 }
 
 function importBackup(event) {
+  if (!requirePerm('manageBackup', "Seu perfil não tem permissão para restaurar backup.")) return;
   const file = event.target.files[0];
   if (!file) return;
   const reader = new FileReader();
@@ -1645,6 +2045,7 @@ function importBackup(event) {
 }
 
 function openTextBackupModal() {
+  if (!requirePerm('manageBackup', "Seu perfil não tem permissão para acessar backup.")) return;
   document.getElementById('textBackupArea').value = JSON.stringify(state);
   openModal('textBackupModal');
 }
@@ -1656,6 +2057,7 @@ function copyTextBackup() {
 }
 
 function restoreTextBackup() {
+  if (!requirePerm('manageBackup', "Seu perfil não tem permissão para restaurar backup.")) return;
   const raw = document.getElementById('textBackupArea').value.trim();
   if (!raw) return alert("Cole o código de backup primeiro.");
   try {
@@ -1675,12 +2077,14 @@ function applyRestoredBackup(parsed) {
   state = {
     employees: parsed.employees,
     schedules: parsed.schedules || {},
-    logs: parsed.logs || []
+    logs: parsed.logs || [],
+    users: Array.isArray(parsed.users) && parsed.users.length > 0 ? parsed.users : state.users
   };
   saveLocalState();
   syncQueue = [];
   saveQueue();
   enqueueSync('PUT', '/escala5x2.json', state);
+  applyPermissionsToUI();
   renderTabs();
   renderTable();
   renderLogs();
@@ -1698,7 +2102,7 @@ function openModal(id) {
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
 // Init
-applyLoggedUserUI();
+applyPermissionsToUI();
 updateWeekUI();
 renderTabs();
 renderTable();
