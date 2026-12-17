@@ -302,13 +302,13 @@ select.folga-select.dom{border-color:#cbd5e1;background:#fff}
     <select id="filterFolga" onchange="renderTable()">
       <option value="ALL">Todos os funcionários</option>
       <option value="PENDING">⚠️ Sem Folga 2 definida</option>
-      <option value="DOMINGO">Folga no Domingo</option>
       <option value="SEGUNDA">Folga na Segunda</option>
       <option value="TERÇA">Folga na Terça</option>
       <option value="QUARTA">Folga na Quarta</option>
       <option value="QUINTA">Folga na Quinta</option>
       <option value="SEXTA">Folga na Sexta</option>
       <option value="SÁBADO">Folga no Sábado</option>
+      <option value="DOMINGO">Folga no Domingo</option>
     </select>
     <select id="sortOrder" onchange="renderTable()" title="Ordenação da lista">
       <option value="ORIGINAL">Ordem: Cadastro</option>
@@ -335,13 +335,13 @@ select.folga-select.dom{border-color:#cbd5e1;background:#fff}
           <th>Folga 1 (Fixa)</th>
           <th>Folga 2 (Escolha Semanal)</th>
           <th>Dom. Mês (Noturno)</th>
-          <th class="col-day" id="th-DOMINGO">DOM</th>
           <th class="col-day" id="th-SEGUNDA">SEG</th>
           <th class="col-day" id="th-TERÇA">TER</th>
           <th class="col-day" id="th-QUARTA">QUA</th>
           <th class="col-day" id="th-QUINTA">QUI</th>
           <th class="col-day" id="th-SEXTA">SEX</th>
           <th class="col-day" id="th-SÁBADO">SÁB</th>
+          <th class="col-day" id="th-DOMINGO">DOM</th>
           <th class="no-print" style="width:94px;"></th>
         </tr>
       </thead>
@@ -532,8 +532,8 @@ select.folga-select.dom{border-color:#cbd5e1;background:#fff}
 </div>
 
 <script>
-const DIAS = ["DOMINGO", "SEGUNDA", "TERÇA", "QUARTA", "QUINTA", "SEXTA", "SÁBADO"];
-const DIAS_CURTO = ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"];
+const DIAS = ["SEGUNDA", "TERÇA", "QUARTA", "QUINTA", "SEXTA", "SÁBADO", "DOMINGO"];
+const DIAS_CURTO = ["SEG", "TER", "QUA", "QUI", "SEX", "SÁB", "DOM"];
 
 const SIGNATURE_IMAGE_DATA_URL = (() => {
   const c = document.createElement('canvas');
@@ -746,11 +746,11 @@ let pollTimer = null;
 
 function getWeekStart(offsetWeeks = 0) {
   const now = new Date();
-  const day = now.getDay();
-  const diff = now.getDate() - day + (offsetWeeks * 7);
-  const sun = new Date(now.setDate(diff));
-  sun.setHours(0,0,0,0);
-  return sun;
+  const day = now.getDay(); // 0 = Dom, 1 = Seg, ..., 6 = Sáb
+  const diffToMonday = day === 0 ? -6 : 1 - day;
+  const mon = new Date(now.setDate(now.getDate() + diffToMonday + (offsetWeeks * 7)));
+  mon.setHours(0,0,0,0);
+  return mon;
 }
 
 function formatDateISO(d) {
@@ -769,9 +769,9 @@ function formatDayWithDate(dia) {
   if (!dia) return "Não definida";
   const idx = DIAS.indexOf(dia);
   if (idx === -1) return dia;
-  const sun = getWeekStart(currentWeekOffset);
-  const d = new Date(sun);
-  d.setDate(sun.getDate() + idx);
+  const mon = getWeekStart(currentWeekOffset);
+  const d = new Date(mon);
+  d.setDate(mon.getDate() + idx);
   return `${dia} (${formatFullDateBR(d)})`;
 }
 
@@ -780,21 +780,21 @@ function getWeekKey() {
 }
 
 function getWeekLabelText() {
-  const sun = getWeekStart(currentWeekOffset);
-  const sat = new Date(sun);
-  sat.setDate(sun.getDate() + 6);
-  return `${formatDateBR(sun)} a ${formatDateBR(sat)}/${sat.getFullYear()}`;
+  const mon = getWeekStart(currentWeekOffset);
+  const sun = new Date(mon);
+  sun.setDate(mon.getDate() + 6);
+  return `${formatDateBR(mon)} a ${formatDateBR(sun)}/${sun.getFullYear()}`;
 }
 
 function updateWeekUI() {
-  const sun = getWeekStart(currentWeekOffset);
+  const mon = getWeekStart(currentWeekOffset);
   const label = getWeekLabelText();
   document.getElementById('weekLabel').textContent = `Semana: ${label}`;
   document.getElementById('printWeek').textContent = `Semana: ${label}`;
 
   DIAS.forEach((dia, idx) => {
-    const d = new Date(sun);
-    d.setDate(sun.getDate() + idx);
+    const d = new Date(mon);
+    d.setDate(mon.getDate() + idx);
     document.getElementById(`th-${dia}`).innerHTML = `${DIAS_CURTO[idx]}<br><span style="font-weight:400;color:#64748b">${formatDateBR(d)}</span>`;
   });
 }
@@ -1030,10 +1030,10 @@ function renderTable() {
     const isNoturno = emp.turno.includes("15h00") || emp.turno.includes("20h00");
     const conflictMsg = getSundayConflict(emp, rec);
 
-    const sun = getWeekStart(currentWeekOffset);
+    const mon = getWeekStart(currentWeekOffset);
     const dayCells = DIAS.map((dia, i) => {
-      const d = new Date(sun);
-      d.setDate(sun.getDate() + i);
+      const d = new Date(mon);
+      d.setDate(mon.getDate() + i);
       let cls = "cell-trab", txt = "Trab.";
       if (dia === f1) { cls = "cell-f1"; txt = "F1"; }
       else if (dia === f2) { cls = "cell-f2"; txt = "F2"; }
@@ -1583,7 +1583,7 @@ function exportCSV() {
   const list = getFilteredEmployees();
   const wk = getWeekKey();
   const wkData = state.schedules[wk] || {};
-  let csv = "\uFEFFTurno;Nome;Entrada;Intervalo;Saida;Folga 1 Fixa;Folga 2 Semana;Dom Mes;DOM;SEG;TER;QUA;QUI;SEX;SAB\n";
+  let csv = "\uFEFFTurno;Nome;Entrada;Intervalo;Saida;Folga 1 Fixa;Folga 2 Semana;Dom Mes;SEG;TER;QUA;QUI;SEX;SAB;DOM\n";
 
   list.forEach(emp => {
     const rec = wkData[emp.id] || {};
